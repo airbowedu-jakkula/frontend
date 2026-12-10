@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import BrandLogo from "./BrandLogo.jsx";
 
 function currentRoute() {
-  return window.location.hash.replace(/^#/, "") || "/";
+  const { hash, pathname } = window.location;
+  return hash.startsWith("#/") ? hash.slice(1) : pathname.replace(/\/$/, "") || "/";
 }
 
 export default function SiteHeader() {
@@ -39,7 +40,7 @@ export default function SiteHeader() {
     <>
       <header className="site-header">
         <div className="container inner">
-          <a className="brand" href="#/">
+          <a className="brand" href="/">
             <BrandLogo size={56} showText={false} />
             <span className="brand-title">
               VisaSlot<span style={{ color: "#dc2626" }}>Updates</span>
@@ -47,10 +48,10 @@ export default function SiteHeader() {
           </a>
 
           <nav className="site-nav">
-            <a href="#/" className={is("/")}>Home</a>
-            <a href="#/guide" className={is("/guide")}>Process Guide</a>
-            <a href="#/updates" className={is("/updates")}>Live Slot Updates</a>
-            <a href="#/social-media-vetting" className={is("/social-media-vetting")}>Social Media Vetting</a>
+            <a href="/" className={is("/")}>Home</a>
+            <a href="/guide/" className={is("/guide")}>Process Guide</a>
+            <a href="/updates/" className={is("/updates")}>Live Slot Updates</a>
+            <a href="/social-media-vetting/" className={is("/social-media-vetting")}>Social Media Vetting</a>
             <a className={`btn sm ${route.startsWith("/contact") || route.startsWith("/feedback") ? "active-nav-btn" : ""}`} href="#/contact">
               📩 Contact &amp; Feedback
             </a>
@@ -88,10 +89,10 @@ export default function SiteHeader() {
         </div>
 
         <nav className="mobile-drawer-nav">
-          <a href="#/" className={is("/")} onClick={closeMobile}>🏠 Home</a>
-          <a href="#/guide" className={is("/guide")} onClick={closeMobile}>📋 Process Guide</a>
-          <a href="#/updates" className={is("/updates")} onClick={closeMobile}>⚡ Live Slot Updates</a>
-          <a href="#/social-media-vetting" className={is("/social-media-vetting")} onClick={closeMobile}>🛡️ Social Media Vetting</a>
+          <a href="/" className={is("/")} onClick={closeMobile}>🏠 Home</a>
+          <a href="/guide/" className={is("/guide")} onClick={closeMobile}>📋 Process Guide</a>
+          <a href="/updates/" className={is("/updates")} onClick={closeMobile}>⚡ Live Slot Updates</a>
+          <a href="/social-media-vetting/" className={is("/social-media-vetting")} onClick={closeMobile}>🛡️ Social Media Vetting</a>
           <a href="#/contact" className={`btn ${route.startsWith("/contact") || route.startsWith("/feedback") ? "on" : ""}`} onClick={closeMobile} style={{ marginTop: 8 }}>
             📩 Contact &amp; Feedback
           </a>

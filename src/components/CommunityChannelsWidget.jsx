@@ -1,6 +1,11 @@
 import React, { useState } from "react";
 import ScheduleCallModal from "./ScheduleCallModal.jsx";
 
+const channelQrImages = import.meta.glob("../assets/community-qr/*.png", {
+  eager: true,
+  import: "default",
+});
+
 export const CHANNELS_DATA = [
   {
     num: "01",
@@ -105,6 +110,7 @@ export default function CommunityChannelsWidget({ activeCategory = null }) {
         <div className="editorial-channels-grid">
           {CHANNELS_DATA.map((ch) => {
             const isHighlighted = activeCategory && (ch.category === activeCategory || ch.id === activeCategory);
+            const qrCategory = ch.id.toLowerCase().replace("/", "-");
 
             return (
               <div
@@ -115,6 +121,12 @@ export default function CommunityChannelsWidget({ activeCategory = null }) {
 
                 <h3 className="card-code-title">
                   {ch.code}
+                  {ch.telegramUrl && (
+                    <span className="community-verified" title="Verified community">
+                      <span className="community-verified-icon" aria-hidden="true" />
+                      Verified
+                    </span>
+                  )}
                 </h3>
                 <div className="card-subtitle-label">{ch.subtitle}</div>
 
@@ -165,6 +177,30 @@ export default function CommunityChannelsWidget({ activeCategory = null }) {
                     </a>
                   )}
                 </div>
+                {ch.telegramUrl && (
+                  <div className="community-qr-links">
+                    {[
+                      ["WhatsApp", ch.whatsappUrl],
+                      ["Telegram", ch.telegramUrl],
+                    ].map(([platform, url]) => (
+                      <a
+                        key={platform}
+                        href={url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Join the ${ch.code} community on ${platform}`}
+                      >
+                        <img
+                          src={channelQrImages[`../assets/community-qr/${qrCategory}-${platform.toLowerCase()}.png`]}
+                          alt=""
+                          width="104"
+                          height="104"
+                        />
+                        <span>{platform}</span>
+                      </a>
+                    ))}
+                  </div>
+                )}
               </div>
             );
           })}

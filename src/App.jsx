@@ -8,7 +8,8 @@ import ContactPage from "./pages/ContactPage.jsx";
 import AdminApp from "./admin/AdminApp.jsx";
 
 function currentRoute() {
-  return window.location.hash.replace(/^#/, "") || "/";
+  const { hash, pathname } = window.location;
+  return hash.startsWith("#/") ? hash.slice(1) : pathname.replace(/\/$/, "") || "/";
 }
 
 export default function App() {
@@ -20,12 +21,13 @@ export default function App() {
       setRoute(next);
       // Scroll to top only on real page changes (hash like "#/feedback"),
       // not on in-page anchors (hash like "#news").
-      if (next.startsWith("/")) {
+      const anchor = window.location.hash.slice(1);
+      if (!anchor || anchor.startsWith("/")) {
         window.scrollTo(0, 0);
       } else {
         // in-page anchor — allow the target page to render first
         setTimeout(() => {
-          const el = document.getElementById(next);
+          const el = document.getElementById(anchor);
           if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
         }, 60);
       }
