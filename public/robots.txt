@@ -2,4 +2,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://usvisaslotupdate.com/sitemap.xml
+Sitemap: https://www.usvisaslotsupdate.com/sitemap.xml
