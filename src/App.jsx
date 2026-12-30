@@ -23,6 +23,15 @@ const CANONICAL_PATHS = {
   "/feedback": "/contact",
 };
 
+// Title for each page
+const PAGE_TITLES = {
+  "/": "US Visa Slots Update | USA Visa Slot Alerts Tracker",
+  "/updates": "Live US Visa Slot Updates",
+  "/guide": "US Visa Process Guide",
+  "/vetting": "US Visa Social Media Vetting",
+  "/contact": "Contact Us | US Visa Slots Update",
+};
+
 function RouteEffects() {
   const { pathname } = useLocation();
 
@@ -32,6 +41,10 @@ function RouteEffects() {
 
     // Remove trailing slash, except on the homepage
     const path = pathname.replace(/\/+$/, "") || "/";
+    const mainPath = CANONICAL_PATHS[path] || path;
+
+    // Set the page title
+    document.title = PAGE_TITLES[mainPath] || PAGE_TITLES["/"];
 
     // Set the canonical tag
     let link = document.querySelector('link[rel="canonical"]');
@@ -40,7 +53,7 @@ function RouteEffects() {
       link.rel = "canonical";
       document.head.appendChild(link);
     }
-    link.href = `${SITE_URL}${CANONICAL_PATHS[path] || path}`;
+    link.href = `${SITE_URL}${mainPath}`;
 
     // Keep admin pages out of search results
     const robots = document.querySelector('meta[name="robots"]');
