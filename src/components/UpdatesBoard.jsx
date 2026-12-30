@@ -9,12 +9,15 @@ const RANGES = [
   { label: "Last 30 days", days: 30 },
 ];
 
+const PAGE_SIZE = 10;
+
 const catClass = (category) =>
   "cat-" + String(category || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
 export default function UpdatesBoard() {
   const [tab, setTab] = useState("all"); // "all" | one of CATEGORY_GROUPS
   const [days, setDays] = useState(14);
+  const [page, setPage] = useState(1);
   const [updates, setUpdates] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -36,6 +39,7 @@ export default function UpdatesBoard() {
   };
 
   useEffect(() => {
+    setPage(1);
     load();
     const id = setInterval(load, 90000);
     return () => clearInterval(id);
@@ -47,6 +51,20 @@ export default function UpdatesBoard() {
     CATEGORY_GROUPS.forEach((g) => (c[g] = updates.filter((u) => u.category === g).length));
     return c;
   }, [updates]);
+
+  const totalPages = Math.max(1, Math.ceil(updates.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const visibleUpdates = useMemo(() => {
+    const start = (safePage - 1) * PAGE_SIZE;
+    return updates.slice(start, start + PAGE_SIZE);
+  }, [updates, safePage]);
+
+  const goToPage = (nextPage) => {
+    const clamped = Math.min(Math.max(nextPage, 1), totalPages);
+    setPage(clamped);
+    const el = document.getElementById("updates");
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   const label = tab === "all" ? "all categories" : tab;
 
@@ -102,49 +120,84 @@ export default function UpdatesBoard() {
             <a href="#/contact">get in touch</a> to be notified.
           </div>
         ) : (
-          <div className="updates-grid">
-            {updates.map((u) => (
-              <article className={`update-card ${catClass(u.category)}`} key={u._id}>
-                {(u.hasScreenshot || u.screenshotUrl) && (
-                  <img
-                    src={u.screenshotUrl || shotUrl(u._id)}
-                    alt={`${u.category} slot screenshot`}
-                    loading="lazy"
-                    onClick={() => setLightbox(u.screenshotUrl || shotUrl(u._id))}
-                  />
-                )}
-                <div className="body">
-                  <span className="cat-badge">{u.category}</span>
-                  {u.date && <div className="date-line">{u.date}</div>}
-                  {u.location && (
-                    <div className="row">
-                      <span className="k">Location: </span>
-                      {u.location}
-                    </div>
+          <>
+            <div className="updates-grid">
+              {visibleUpdates.map((u) => (
+                <article className={`update-card ${catClass(u.category)}`} key={u._id}>
+                  {(u.hasScreenshot || u.screenshotUrl) && (
+                    <img
+                      src={u.screenshotUrl || shotUrl(u._id)}
+                      alt={`${u.category} slot screenshot`}
+                      loading="lazy"
+                      onClick={() => setLightbox(u.screenshotUrl || shotUrl(u._id))}
+                    />
                   )}
-                  {u.count && (
-                    <div className="row">
-                      <span className="k">Slots: </span>
-                      {u.count}
-                    </div>
-                  )}
-                  {u.totalDates && u.totalDates !== "0" && (
-                    <div className="row">
-                      <span className="k">Dates Open: </span>
-                      {u.totalDates}
-                    </div>
-                  )}
-                  {u.note && (
-                    <div className="row">
-                      <span className="k">Note: </span>
-                      {u.note}
-                    </div>
-                  )}
-                  <div className="stamp">Spotted {formatDateTime(u.capturedAt)}</div>
-                </div>
-              </article>
-            ))}
-          </div>
+                  <div className="body">
+                    <span className="cat-badge">{u.category}</span>
+                    {u.date && <div className="date-line">{u.date}</div>}
+                    {u.location && (
+                      <div className="row">
+                        <span className="k">Location: </span>
+                        {u.location}
+                      </div>
+                    )}
+                    {u.count && (
+                      <div className="row">
+                        <span className="k">Slots: </span>
+                        {u.count}
+                      </div>
+                    )}
+                    {u.totalDates && u.totalDates !== "0" && (
+                      <div className="row">
+                        <span className="k">Dates Open: </span>
+                        {u.totalDates}
+                      </div>
+                    )}
+                    {u.note && (
+                      <div className="row">
+                        <span className="k">Note: </span>
+                        {u.note}
+                      </div>
+                    )}
+                    <div className="stamp">Spotted {formatDateTime(u.capturedAt)}</div>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            {totalPages > 1 && (
+              <div
+                className="board-pagination"
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 12,
+                  marginTop: 28,
+                  flexWrap: "wrap",
+                }}
+              >
+                <button
+                  className="ghost sm"
+                  onClick={() => goToPage(safePage - 1)}
+                  disabled={safePage <= 1}
+                >
+                  ← Previous
+                </button>
+                <span className="muted" style={{ fontSize: 14 }}>
+                  Page {safePage} of {totalPages} ({(safePage - 1) * PAGE_SIZE + 1}–
+                  {Math.min(safePage * PAGE_SIZE, updates.length)} of {updates.length})
+                </span>
+                <button
+                  className="ghost sm"
+                  onClick={() => goToPage(safePage + 1)}
+                  disabled={safePage >= totalPages}
+                >
+                  Next →
+                </button>
+              </div>
+            )}
+          </>
         )}
       </div>
 
