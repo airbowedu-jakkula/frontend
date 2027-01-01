@@ -1,30 +1,45 @@
 import { useEffect, useMemo, useState } from "react";
 import { apiFetch } from "../api";
-import { formatDateTime, formatDate } from "../constants";
+import { formatDate } from "../constants";
+
+// Older servers return a bare list that includes sample guidance.
+const starterTitles = new Set([
+  "Interview waiver (Dropbox) for visa renewals",
+  "Appointment wait times vary widely by consulate",
+  "Complete the DS-160 carefully before booking",
+  "B1/B2: be ready to show ties to your home country",
+  "F1/F2: apply early for the fall intake",
+  "H1B/H4: keep petition documents on hand"
+]);
 
 const catClass = (c) => "news-" + String(c || "general").toLowerCase().replace(/[^a-z0-9]/g, "");
 
 export default function NewsFeed() {
   const [items, setItems] = useState([]);
-  const [checks, setChecks] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
   const [filter, setFilter] = useState("General");
   const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
     setLoading(true);
-    apiFetch("/api/news?limit=100&feed=1")
-      .then(({ items, checks }) => { setItems(items || []); setChecks(checks || []); })
-      .catch(() => setItems([]))
+    setFailed(false);
+    apiFetch("/api/news?limit=100")
+      .then(data => {
+        const rows = Array.isArray(data) ? data : data?.items;
+        if (!Array.isArray(rows)) throw new Error("Invalid news response");
+        setItems(rows.filter(item => !starterTitles.has(item.title)));
+      })
+      .catch(() => setFailed(true))
       .finally(() => setLoading(false));
-  }, []);
+  }, [retry]);
 
   const visible = useMemo(() => {
     if (filter === "General") return items;
     return items.filter((n) => n.category === filter || n.category === "General");
   }, [items, filter]);
 
-  const latest = checks.filter(c => c.success).map(c => c.success).sort().pop();
   const categories = ["General", ...new Set(items.map(item => item.category).filter(c => c !== "General"))];
 
   return (
@@ -33,16 +48,10 @@ export default function NewsFeed() {
         <div className="section-head">
           <div className="eyebrow">Latest news</div>
           <h2>U.S. visa announcements</h2>
-          <p>Weekly checks on Mondays at 9 am IST. Dates on articles are publication dates.</p>
-          {latest && <p>Last successful source check ? {formatDateTime(latest)}</p>}
-          {checks.length > 0 && <details>
-            <summary>Source status{checks.some(c => c.failed) ? " ? Some checks failed" : ""}</summary>
-            {checks.map(c => <p key={c._id}>{c._id} ? {c.failed ? "Check failed" : "Checked"} ? {formatDateTime(c.attempted)}</p>)}
-          </details>}
-          <p>Visa guidance ? <a href="/guide/">View application steps and checklists ?</a></p>
+          <p>Visa guidance &middot; <a href="/guide/">View application steps and checklists &rarr;</a></p>
         </div>
 
-        <div className="board-tabs">
+        {categories.length > 1 && <div className="board-tabs">
           {categories.map((c) => (
             <button
               key={c}
@@ -52,12 +61,14 @@ export default function NewsFeed() {
               {c === "General" ? "All news" : c}
             </button>
           ))}
-        </div>
+        </div>}
 
         {loading ? (
           <p className="muted" style={{ color: "var(--ink-soft)" }}>Loading…</p>
+        ) : failed ? (
+          <p role="alert">Unable to load announcements. <button type="button" onClick={() => setRetry(n => n + 1)}>Retry</button></p>
         ) : visible.length === 0 ? (
-          <div className="empty-state">No news in this category yet.</div>
+          <div className="empty-state">No announcements have been published yet.</div>
         ) : (
           <div className="news-grid">
             {(expanded ? visible : visible.slice(0, 6)).map((n) => (

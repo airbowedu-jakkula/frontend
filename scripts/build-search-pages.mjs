@@ -1,4 +1,7 @@
-﻿import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { availability } from "../src/data/availability.mjs";
+﻿import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { build } from "vite";
 
 const dist = new URL("../dist/", import.meta.url);
 const home = await readFile(new URL("index.html", dist), "utf8");
@@ -8,6 +11,7 @@ if (!canonical) throw new Error("The homepage needs a canonical URL.");
 const posts = JSON.parse(await readFile(new URL("../src/data/blog.json", import.meta.url), "utf8"));
 const escapeHtml = value => value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
 const pages = [
+  ...availability.map(page => ({path:page.path.slice(1), title:page.title+" | USA Visa Slots Updates", description:page.summary})),
   { path:"contact/", title:"Contact USA Visa Slots Updates", description:"Request booking assistance or send feedback." },
   { path:"experiences/", title:"Visa interview experiences | USA Visa Slots Updates", description:"Read and share interview experiences by visa category and city in India." },
   { path:"checklists/", title:"Visa document checklists | USA Visa Slots Updates", description:"Download printable biometrics and interview document checklists for visitors, students and workers." },
@@ -34,6 +38,33 @@ const pages = [
   },
 ];
 
+// Render the real React pages so their text is in the HTML before JavaScript runs.
+const rendered = new URL("../node_modules/.prerender/", import.meta.url);
+await build({
+  root: fileURLToPath(new URL("../", import.meta.url)),
+  logLevel: "warn",
+  build: {
+    ssr: "src/prerender.jsx",
+    outDir: fileURLToPath(rendered),
+    emptyOutDir: true,
+    copyPublicDir: false,
+    rollupOptions: { output: { entryFileNames: "prerender.mjs" } },
+  },
+});
+const { render } = await import(new URL("prerender.mjs", rendered).href);
+const emptyRoot = '<div id="root"></div>';
+if (!home.includes(emptyRoot)) throw new Error("The homepage needs an empty root element.");
+
+function withContent(html, path) {
+  const content = render(path);
+  if (!content.includes("<h1")) throw new Error("No heading was rendered for " + path);
+  // Hash routes and rewritten addresses also receive this file. Clear it there so the wrong page never flashes.
+  const guard = `<script>if(location.hash.startsWith("#/")||location.pathname.replace(/\\/?$/,"/")!=="${path}")document.getElementById("root").replaceChildren()</script>`;
+  return html.replace(emptyRoot, () => '<div id="root">' + content + "</div>" + guard);
+}
+
+await writeFile(new URL("index.html", dist), withContent(home, "/"));
+
 for (const { path, title, description } of pages) {
   const directory = new URL(path, dist);
   const url = new URL(path, canonical).href;
@@ -42,8 +73,10 @@ for (const { path, title, description } of pages) {
     .replace(/<meta name="description" content="[^"]*"\s*\/>/, `<meta name="description" content="${description}" />`)
     .replaceAll(canonical, url);
   await mkdir(directory, { recursive: true });
-  await writeFile(new URL("index.html", directory), html);
+  await writeFile(new URL("index.html", directory), withContent(html, "/" + path));
 }
+
+await rm(rendered, { recursive: true, force: true });
 
 const urls = [canonical, ...pages.map(({ path }) => new URL(path, canonical).href)];
 await writeFile(new URL("sitemap.xml", dist), [

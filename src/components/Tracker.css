@@ -1,4 +1,22 @@
-﻿.public-page .slot-filters { grid-template-columns:1.6fr 1fr 1fr 1fr; align-items:end }
+﻿.public-page .slot-filters { grid-template-columns:repeat(3,minmax(0,1fr)); align-items:end }
+.visa-tagline { color:var(--ink); font-size:15px; font-weight:600 }
+.visa-tagline:empty { display:none }
+.slot-layout { display:grid; grid-template-columns:clamp(240px,23vw,320px) minmax(0,1fr); gap:24px; align-items:start; margin:12px 0 22px }
+.slot-layout .slot-panel { margin:0 }
+.visa-sidebar { position:sticky; top:16px; display:grid; gap:12px; padding:16px; min-width:0; background:white; border:1px solid var(--border); border-radius:16px; box-shadow:var(--shadow-sm) }
+.public-page .visa-sidebar h2 { margin:0; font-size:17px }
+@media(min-width:971px) {
+ .visa-sidebar { padding:22px; gap:18px }
+ .public-page .visa-sidebar h2 { font-size:22px }
+ .visa-sidebar .visa-options { display:grid; gap:12px }
+ #home-top .visa-sidebar .visa-options button { min-height:64px; font-size:18px }
+ .visa-sidebar .visa-tagline { font-size:17px; line-height:1.5 }
+}
+@media(max-width:970px) {
+ .slot-layout { grid-template-columns:minmax(0,1fr); gap:14px }
+ .visa-sidebar { position:static }
+}
+.board-tabs + .visa-tagline { margin-bottom:16px }
 .visa-options,.story-links { display:flex; gap:10px; align-items:center }
 #home-top .visa-options button { flex:1; border-radius:8px; background:var(--surface); color:var(--ink); min-height:46px; border:1px solid var(--line); font:600 15px "Segoe UI",sans-serif; padding:6px; box-shadow:none }
 #home-top .visa-options button[aria-pressed=true] { background:#103b69;color:white;border-color:#508ab2 }
@@ -23,15 +41,11 @@
 .stories-page .stories-grid,.stories-page .feedback-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:18px }
 .story-links { flex-wrap:wrap; justify-content:space-between;gap:20px }
 .stories-page .story-links { margin-top:36px }
-#home-top .wa-help { position:fixed;right:18px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:8;display:flex;align-items:center;gap:9px;background:#006f56;color:white;font-weight:650;font-size:15px;border-radius:30px;padding:13px 18px;box-shadow:0 5px 16px #001b3433 }
 #home-top footer { padding-bottom:85px }
 @media(max-width:1480px) {
- #home-top .wa-help {padding:13px;right:12px}
- .wa-help span {display:none}
 }
 @media(max-width:970px) {
  .public-page .slot-filters {grid-template-columns:repeat(3,minmax(0,1fr))}
- .visa-options {grid-column:1/-1}
  .trend-layout {grid-template-columns:minmax(0,1fr);padding:0 15px 16px}
  .trend {grid-row:1}
  .trend-bars {padding-right:6px}
@@ -48,7 +62,6 @@
 .slot-views { display:flex; gap:5px; padding:5px; margin:24px 0 12px; width:fit-content; background:var(--surface-2); border-radius:13px }
 .slot-views a { color:var(--ink); font-weight:650; border-radius:9px; padding:12px 16px }
 .slot-views a[aria-current] { color:white; background:#103b69 }
-.slot-views + .slot-panel { margin-top:12px }
 .trend-summary { display:contents }
 .analytics-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; padding:0 24px 24px }
 .city-peaks { width:100%; border-collapse:collapse; color:inherit; font-size:15px; text-align:right }
@@ -122,3 +135,9 @@
 @media(max-width:1350px){.history-rail{grid-auto-columns:calc((100% - 36px)/3)}}
 @media(max-width:990px){.history-rail{grid-auto-columns:calc((100% - 18px)/2)}}
 @media(max-width:650px){.history-rail{grid-auto-columns:92%}}
+
+.last-seen-report { padding:20px; border:1px solid var(--border); border-radius:14px; color:var(--copy); overflow-wrap:anywhere; }
+.last-seen-report h3 { margin:0 0 12px; color:var(--ink); font-size:17px; }
+.last-seen-report p { margin:8px 0; }
+.last-seen-report strong,.last-seen-report b { display:block; color:var(--ink); font-size:18px; font-weight:600; }
+.last-seen-report b { color:var(--teal); }

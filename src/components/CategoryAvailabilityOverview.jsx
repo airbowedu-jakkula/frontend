@@ -1,8 +1,9 @@
+import LastSeenReport from "./LastSeenReport";
 ﻿import { useEffect, useRef, useState } from "react";
 import OpeningHistory from "./OpeningHistory";
 import { Trend, EarliestCard, reportedAt } from "./SlotTools";
 import useSlotReports, { prepareRows } from "../useSlotReports";
-import { APPOINTMENT_CITIES as cities, UPDATE_CATEGORIES } from "../constants";
+import { APPOINTMENT_CITIES as cities, UPDATE_CATEGORIES, VISA_TAGLINES } from "../constants";
 
 
 const timestamp = new Intl.DateTimeFormat("en-IN", {
@@ -10,7 +11,7 @@ const timestamp = new Intl.DateTimeFormat("en-IN", {
   hour: "numeric", minute: "2-digit", hour12: true,
 });
 
-function Screenshot({ row, close }) {
+export function Screenshot({ row, close }) {
   const dialog = useRef(null);
   const [error, setError] = useState(false);
   const [zoom, setZoom] = useState(false);
@@ -43,8 +44,12 @@ export default function CategoryAvailabilityOverview({ category, setCategory, ci
   const { result, error, busy, refresh } = useSlotReports(15000, !analytics);
   const [revision, setRevision] = useState(0);
 
-  const rows = prepareRows(result?.data[category] || []).filter(row =>
+  // An empty category means all visas.
+  const rows = (category ? [category] : UPDATE_CATEGORIES).flatMap(code =>
+    prepareRows(result?.data[code] || []).map(row => ({ ...row, code }))).filter(row =>
     (!city || row.location.includes(city.toUpperCase())) && (!kind || kind === row.kind));
+  const centres = new Set(rows.map(row => row.location)).size;
+  const lastSeen = Math.max(...rows.map(row => row.seen));
   const earliest = rows.reduce((best, row) => {
     const date = Date.parse(row.earliestDate);
     if (!Number.isFinite(date)) return best;
@@ -61,14 +66,19 @@ export default function CategoryAvailabilityOverview({ category, setCategory, ci
   });
 
   return (
+    <div className="slot-layout">
+    <aside className="visa-sidebar">
+      <h2>Visa category</h2>
+      <div className="visa-options" role="group" aria-label="Visa category">{["", ...UPDATE_CATEGORIES].map(code => <button key={code} aria-pressed={category === code} onClick={() => setCategory(code)}>{code || "All"}</button>)}</div>
+      <div className="visa-tagline" aria-live="polite">{VISA_TAGLINES[category]}</div>
+    </aside>
     <section className="slot-panel" aria-label="Appointment reports">
       <div className="report-heading">
         <h2>{analytics ? "Recent slot observations" : "Latest reports by centre"}</h2>
         {analytics ? <button onClick={() => { setRevision(n => n + 1); onCheck(category, city); }}>Refresh</button> :
-          <button onClick={() => { refresh(); onCheck(category, city); }} disabled={busy}>{busy ? "Checking…" : "Refresh"}</button>}
+          <button onClick={() => { setRevision(n=>n+1); refresh(); onCheck(category, city); }} disabled={busy}>{busy ? "Checking…" : "Refresh"}</button>}
       </div>
       <div className="slot-filters">
-        <div className="visa-options" role="group" aria-label="Visa category">{UPDATE_CATEGORIES.map(code => <button key={code} aria-pressed={category === code} onClick={() => setCategory(code)}>{code}</button>)}</div>
         <label>City<select value={city} onChange={e => setCity(e.target.value)}>
           <option value="">All cities</option>
           {cities.map(name => <option key={name}>{name}</option>)}
@@ -87,20 +97,21 @@ export default function CategoryAvailabilityOverview({ category, setCategory, ci
         <OpeningHistory />
       </> : <>
       <div className="slot-summary" role="status">
-        <strong>{category} · {rows.length} {rows.length === 1 ? "centre" : "centres"}</strong>
+        <strong>{category || "All visas"} · {centres} {centres === 1 ? "centre" : "centres"}</strong>
+        {rows.length > 0 && <span>Last seen {reportedAt(lastSeen)}</span>}
         {error ? <span>Refresh failed. {result ? "Showing previous results." : "Please try again."}</span> :
-          result ? <span>Checked {timestamp.format(result.checked)} IST</span> : <span>Loading reports…</span>}
+          result ? <span>Page refreshed {timestamp.format(result.checked)} IST</span> : <span>Loading reports…</span>}
       </div>
       <div className="trend-layout"><div>
-      {result && !rows.length && <p className="slot-empty">No reports match these filters. Try a different category or city.</p>}
+      {result && !rows.length && <LastSeenReport key={[category,city,kind,revision,Math.floor(result.checked / 300000)].join("|")} category={category} city={city} kind={kind} />}
       {rows.length > 0 && <div className="slot-list">
         {rows.map(row => (
-          <article className="slot-result" key={row.location}>
-            <div><h3>{row.location}</h3><small>{row.kind} · {row.type || category}</small></div>
+          <article className="slot-result" key={row.code + row.location}>
+            <div><h3>{row.location}</h3><small>{row.kind} · {row.type || row.code}</small></div>
             <strong><small>Earliest date</small>{row.earliestDate.replace(",", "")}</strong>
             <div><small>Slots</small>{row.slots}</div>
             <div><small>Dates</small>{row.totalDates || "—"}</div>
-            <div><small>Updated </small>{timestamp.format(row.seen)} IST</div>
+            <div><small>Last seen </small>{timestamp.format(row.seen)} IST</div>
             {row.url ? <button onClick={() => setPhoto(row)} aria-label={"View screenshot for " + row.location}>View image</button> : <span>No image</span>}
           </article>
         ))}
@@ -108,10 +119,11 @@ export default function CategoryAvailabilityOverview({ category, setCategory, ci
       </div>
       <div className="report-insights">
         <Trend category={category} city={city} kind={kind} checked={result ? Math.floor(result.checked / 90000) : 0} />
-        {earliest && <EarliestCard category={category} earliest={{ ...earliest, seenLabel: reportedAt(earliest.seen) }} />}
+        {earliest && <EarliestCard category={earliest.code} earliest={{ ...earliest, seenLabel: reportedAt(earliest.seen) }} />}
       </div></div>
       </>}
       {photo && <Screenshot row={photo} close={() => setPhoto(null)} />}
     </section>
+    </div>
   );
 }

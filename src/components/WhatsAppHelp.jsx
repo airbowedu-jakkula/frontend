@@ -2,7 +2,7 @@
 import { APPOINTMENT_CITIES, UPDATE_CATEGORIES, WHATSAPP_HELP } from "../constants";
 import "./WhatsAppHelp.css";
 
-export default function WhatsAppHelp({ children, category = "", city = "", prompt }) {
+export default function WhatsAppHelp({ category = "", city = "", prompt }) {
   const dialog = useRef(null);
   const [today, setToday] = useState("");
   const [flexible, setFlexible] = useState(false);
@@ -27,7 +27,7 @@ export default function WhatsAppHelp({ children, category = "", city = "", promp
       }
     }
     function countClick(event) {
-      if (event.target.closest(".booking-offer, .wa-help, dialog, [aria-modal=true]") ||
+      if (event.target.closest(".booking-offer, dialog, [aria-modal=true]") ||
           document.querySelector('dialog[open], [aria-modal="true"]')) return;
       // A label also generates a second click on its associated control.
       const label = event.target.closest("label");
@@ -95,7 +95,6 @@ export default function WhatsAppHelp({ children, category = "", city = "", promp
         <button type="button" aria-label="Dismiss booking assistance" onClick={() => setShowOffer(false)}>&times;</button>
       </aside>
     )}
-    <button type="button" className="wa-help" aria-label="Get help on WhatsApp" aria-haspopup="dialog" onClick={() => open(category, city)}>{children}</button>
     <dialog ref={dialog} className="wa-enquiry" aria-labelledby="wa-heading">
       <form onSubmit={submit}>
         <header><h2 id="wa-heading">Looking for booking assistance?</h2>

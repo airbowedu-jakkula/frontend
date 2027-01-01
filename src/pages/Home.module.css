@@ -231,3 +231,4 @@
   .grid { gap:clamp(20px,1.6vw,28px); }
 }
 .home main:not(:global(.public-page)) > section > :global(.container) { width:min(89%,var(--content-limit)); max-width:var(--content-limit); padding-inline:0; }
+

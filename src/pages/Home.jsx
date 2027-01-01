@@ -6,12 +6,13 @@ import PageShell from "../components/PageShell.jsx";
 import GlobalWaitTimes from "../components/GlobalWaitTimes.jsx";
 import NewsFeed from "../components/NewsFeed.jsx";
 import { SuccessStories } from "../components/Testimonials.jsx";
+import { VISA_TAGLINES } from "../constants";
 import s from "./Home.module.css";
 
 const visas = [
-  { code: "B1/B2", name: "Visitor visa", image: "b1-b2-tourism", description: "Tourism, family visits and business travel." },
-  { code: "F1/F2", name: "Student visa", image: "f1-f2-students", description: "Students and their dependents." },
-  { code: "H1B/H4", name: "Work visa", image: "h1-h4-work", description: "Skilled workers and their dependents." },
+  { code: "B1/B2", name: "Visitor visa", image: "b1-b2-tourism" },
+  { code: "F1/F2", name: "Student visa", image: "f1-f2-students" },
+  { code: "H1B/H4", name: "Work visa", image: "h1-h4-work" },
 ];
 
 const seenAt = new Intl.DateTimeFormat("en-IN", {
@@ -130,7 +131,7 @@ export default function Home() {
                   <img src={"/" + v.image + ".jpg"} alt="" width="1376" height="768" loading="lazy" />
                   <div>
                     <h3><span className={s.tag} data-visa={v.code}>{v.code}</span>{v.name}</h3>
-                    <p>{v.description}</p>
+                    <p>{VISA_TAGLINES[v.code]}</p>
                     <a href={"/guide/?visa=" + encodeURIComponent(v.code)} aria-label={"View visa guide for " + v.code}>View visa guide &rarr;</a>
                   </div>
                 </article>

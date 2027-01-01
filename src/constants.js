@@ -1,6 +1,11 @@
 export const WHATSAPP_HELP = "https://wa.me/918143852523";
 export const APPOINTMENT_CITIES = ["Chennai", "Hyderabad", "Kolkata", "Mumbai", "New Delhi"];
-export const UPDATE_CATEGORIES = ["B1/B2", "H1B/H4", "F1/F2"];
+export const UPDATE_CATEGORIES = ["B1/B2", "F1/F2", "H1B/H4"];
+export const VISA_TAGLINES = {
+  "B1/B2": "Tourism, family visits and business travel.",
+  "F1/F2": "Students and their dependents.",
+  "H1B/H4": "Skilled workers and their dependents.",
+};
 
 export const CATEGORY_GROUPS = [
   "B1/B2",

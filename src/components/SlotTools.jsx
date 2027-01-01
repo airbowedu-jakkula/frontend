@@ -1,5 +1,6 @@
 ﻿import { useEffect, useState } from "react";
 import { apiFetch, API_URL } from "../api";
+import { istDay } from "../data/availability.mjs";
 import { Fragment } from "react";
 import { APPOINTMENT_CITIES } from "../constants";
 
@@ -52,6 +53,34 @@ export function EarliestCard({ category, earliest, period = "the latest matching
         </section>);
 }
 
+async function loadTrends(period, signal) {
+  try {
+    return await apiFetch("/api/updates/trends?days=" + period, {signal});
+  } catch (error) {
+    if (error.status !== 404) throw error;
+  }
+  const updates = await apiFetch("/api/updates?days=" + period, {signal});
+  const now = Date.now();
+  const days = Array.from({length:period}, (_,i) => istDay(now - (period-1-i)*86400000));
+  const rows = [];
+  for (const item of updates) {
+    const seen = Date.parse(item.capturedAt);
+    const slots = Number(item.count);
+    if (!Number.isFinite(seen) || seen > now || !Number.isSafeInteger(slots) || slots <= 0 ||
+        !item.location || /error|denied|timeout|loading|unwanted/i.test(item.note || "")) continue;
+    const day = istDay(seen);
+    if (!days.includes(day)) continue;
+    const dates = [...new Set([item.date, ...(item.openedDates || [])]
+      .filter(value => typeof value === "string" && Number.isFinite(Date.parse(value)))
+      .map(value => new Date(value + (/^\d{4}-\d\d-\d\d$/.test(value) ? "T00:00Z" : " UTC")).getTime())
+      .filter(Number.isFinite).map(time => new Date(time).toISOString().slice(0,10))
+      .filter(date => date >= day))].sort();
+    rows.push({day, slots, dates, location:item.location, category:item.category,
+      preview:item.hasScreenshot && dates.length ? {id:item._id, date:dates[0], seen:item.capturedAt} : null});
+  }
+  return {days, rows, retained:true};
+}
+
 function EarliestByCity({ rows, city, category, kind, checked, period, setPeriod }) {
   const format = day => calendarDate.format(new Date(day + "T12:00Z"));
 
@@ -60,7 +89,7 @@ function EarliestByCity({ rows, city, category, kind, checked, period, setPeriod
     if (period === 7) return;
     const controller = new AbortController();
     setHistory(null);
-    apiFetch("/api/updates/trends?days=" + period, { signal: controller.signal })
+    loadTrends(period, controller.signal)
       .then(data => {
         if (controller.signal.aborted) return;
         setHistory(data?.days?.length === period && Array.isArray(data.rows) ? data : false);
@@ -69,11 +98,11 @@ function EarliestByCity({ rows, city, category, kind, checked, period, setPeriod
     return () => controller.abort();
   }, [period, checked]);
   const reports = period === 7 ? rows : history?.days?.length === period
-    ? history.rows.filter(row => row.category === category && (!kind || kind === (/VAC|OFC/i.test(row.location) ? "OFC / VAC" : "Consular")))
+    ? history.rows.filter(row => (!category || row.category === category) && (!kind || kind === (/VAC|OFC/i.test(row.location) ? "OFC / VAC" : "Consular")))
     : null;
   return <section className="city-recent">
     <h3>Earliest date seen by city</h3>
-    <small>{category} · {kind || "All types"} · Last {period} days (IST)</small>
+    <small>{category || "All visas"} · {kind || "All types"} · Last {period} days (IST)</small>
     <label>Period<select value={period} onChange={e => setPeriod(Number(e.target.value))}>
       <option value="7">7 days</option><option value="14">2 weeks</option><option value="30">1 month (30 days)</option>
     </select></label>
@@ -106,7 +135,7 @@ function EarliestImage({ rows, city, category, onView }) {
   };
   const id = report?.preview.id;
   const url = API_URL + "/api/updates/" + encodeURIComponent(id) + "/screenshot";
-  return <EarliestCard category={category} earliest={earliest} period="matching reports from the last 7 days">
+  return <EarliestCard category={category || source.category} earliest={earliest} period="matching reports from the last 7 days">
     <div className="trend-photo">
     {!id || failed === id ? <small>No screenshot available for this date.</small> :
       <button type="button" onClick={() => onView({ location: report.location, earliestDate, url })}>
@@ -126,7 +155,7 @@ export function Trend({ category, city, kind, checked, detailed = false, onView 
     if (detailed) setData(null);
     const controller = new AbortController();
     const timer = detailed && setTimeout(() => setTick(n => n + 1), 90000);
-    apiFetch("/api/updates/trends", { signal: controller.signal })
+    loadTrends(7, controller.signal)
       .then(value => {
         if (!controller.signal.aborted) setData(value?.days?.length === 7 && Array.isArray(value.rows) ? value : false);
       })
@@ -135,7 +164,7 @@ export function Trend({ category, city, kind, checked, detailed = false, onView 
   }, [checked, detailed, tick]);
   const rows = (data?.rows || []).filter(row => {
     const type = /VAC|OFC/i.test(row.location) ? "OFC / VAC" : "Consular";
-    return row.category === category && (!kind || kind === type);
+    return (!category || row.category === category) && (!kind || kind === type);
   });
   function dailyPeaks(place) {
     const values = {};
@@ -151,7 +180,8 @@ export function Trend({ category, city, kind, checked, detailed = false, onView 
     <div className="report-insights">
     <section className="trend">
     <h2>Our reports · 7 days</h2>
-    <p>{category} · {city || "All cities"} · {kind || "All types"}</p>
+    {data?.retained && <small>Based on retained reports only. History may be incomplete.</small>}
+    <p>{category || "All visas"} · {city || "All cities"} · {kind || "All types"}</p>
     {!max ? <p role="status">{data === false ? "Trend unavailable. Try refreshing." : !data ? "Waiting for reports…" : "No reports for this selection in the last seven days."}</p> :
       <><div className="trend-bars">{data.days.map(day => {
         const count = peaks[day];
@@ -167,7 +197,7 @@ export function Trend({ category, city, kind, checked, detailed = false, onView 
     </div>
     {detailed && data && <section className="trend">
       <h2>City comparison</h2>
-      <p>{category} · {kind || "All types"} · All cities</p>
+      <p>{category || "All visas"} · {kind || "All types"} · All cities</p>
       <table className="city-peaks">
         <thead><tr><th>City</th><th>Days with reports</th><th>Peak slots</th></tr></thead>
         <tbody>{APPOINTMENT_CITIES.map(place => {

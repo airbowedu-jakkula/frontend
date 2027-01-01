@@ -1,3 +1,5 @@
+import AvailabilityPage from "./pages/AvailabilityPage";
+import { availability } from "./data/availability.mjs";
 import CommunityResources from "./pages/CommunityResources";
 import { useEffect, useState } from "react";
 import StoriesPage from "./pages/StoriesPage";
@@ -46,6 +48,8 @@ export default function App() {
     if (canonical) canonical.href = new URL(path.replace(/\/?$/, "/"), "https://www.usvisaslotsupdate.com").href;
   }, [route]);
 
+  const slots = availability.find(page => page.path === route.replace(/\/?$/, "/"));
+  if (slots) return <AvailabilityPage key={slots.slug} page={slots} />;
   if (route.startsWith("/admin")) return <AdminApp />;
   if (route.startsWith("/updates") || route.startsWith("/live-updates")) return <UpdatesPage analytics={route.startsWith("/updates/analytics")} />;
   if (route.startsWith("/stories")) return <StoriesPage />;

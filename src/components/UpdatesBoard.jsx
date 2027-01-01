@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { apiFetch, API_URL } from "../api";
 import { reportedAt } from "./SlotTools";
-import { UPDATE_CATEGORIES } from "../constants";
+import { UPDATE_CATEGORIES, VISA_TAGLINES } from "../constants";
 
 const shotUrl = (id) => `${API_URL}/api/updates/${id}/screenshot`;
 
@@ -142,6 +142,7 @@ export default function UpdatesBoard({ onCheck }) {
             </button>
           ))}
         </div>
+        <div className="visa-tagline" aria-live="polite">{VISA_TAGLINES[tab]}</div>
 
         <div className="board-toolbar">
           <select aria-label="Report period" value={days} onChange={(e) => setDays(Number(e.target.value))}>

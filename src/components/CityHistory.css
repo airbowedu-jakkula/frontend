@@ -1,0 +1,19 @@
+.city-history { min-width:0; margin:20px 0; border:1px solid #d9e4ec; border-radius:16px; padding:20px; background:white; color:#163551; }
+.city-history-top { display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center; }
+.city-history-top h2 { font-size:21px; margin:0; }
+.city-history-top select { width:auto; max-width:100%; padding:10px; font:inherit; border:1px solid #c8dae7; border-radius:9px; background:white; color:inherit; }
+.city-history p { color:#516981; font-size:14px; margin:10px 0; }
+.city-history table { width:100%; border-collapse:collapse; margin:16px 0; font-size:14px; }
+.city-history :is(th,td) { text-align:left; padding:12px; border-bottom:1px solid #e1eaf0; }
+.city-history th { background:#eff5fa; }
+.city-history td:last-child { max-width:380px; }
+.city-history strong { color:#006b60; font-size:17px; }
+.city-history button { margin:6px; }
+@media(max-width:800px) {
+ .city-history { padding:14px; }
+ .city-history thead { display:none; }
+ .city-history :is(table,tbody,tr) { display:block; }
+ .city-history tr { padding:10px 0; border-top:1px solid #dce7ee; }
+ .city-history td { display:grid; grid-template-columns:100px 1fr; gap:5px; border:0; padding:5px 0; overflow-wrap:anywhere; white-space:normal; }
+ .city-history td::before { content:attr(data-label); color:#516981; }
+}

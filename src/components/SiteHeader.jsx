@@ -38,7 +38,7 @@ export default function SiteHeader({ onCall }) {
 
   function link(href, label) {
     const current = route.replace(/\/$/, "") === href.replace(/^\/#\//, "/").replace(/\/$/, "");
-    return <a href={href} aria-current={current ? "page" : undefined} onClick={close}>{label}</a>;
+    return <a key={href} href={href} aria-current={current ? "page" : undefined} onClick={close}>{label}</a>;
   }
 
   function dropdown(id, label, children) {

@@ -9,15 +9,16 @@ import "./Blog.css";
 const highlights = ["student-i20-review", "h1b-petition-receipt", "business-and-family-visit"];
 const categories = ["All articles", ...visaGroups];
 
-function usePosts() {
-  const [posts, setPosts] = useState(null);
+// Bundled articles show immediately; the API then supplies any edits.
+function usePosts(slug) {
+  const [posts, setPosts] = useState(() => !slug || staticSlugs.has(slug) ? publishedPosts([]) : null);
   useEffect(() => {
     let disposed = false;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 6000);
     apiFetch("/api/blog/articles", {signal:controller.signal})
       .then(rows => setPosts(publishedPosts(rows)))
-      .catch(error => { if (!disposed) setPosts(error.status === 404 ? basePosts : false); })
+      .catch(error => { if (!disposed) setPosts(current => current || (error.status === 404 ? basePosts : false)); })
       .finally(() => clearTimeout(timeout));
     return () => { disposed = true; clearTimeout(timeout); controller.abort(); };
   }, []);
@@ -205,7 +206,7 @@ function Reader({ post, posts }) {
 }
 
 export default function BlogPage({ slug }) {
-  const posts = usePosts();
+  const posts = usePosts(slug);
   if (posts === false) return <PageShell label="Resources" title="Blogs" summary="Articles are temporarily unavailable."><div className="container"><button onClick={() => location.reload()}>Retry loading articles</button></div></PageShell>;
   const post = posts?.find(p => p.slug === slug);
   return <PageShell label="Resources / Blogs" title={post?.title || (!posts ? "Loading articles..." : slug ? "Article unavailable" : "Visa blogs")}
