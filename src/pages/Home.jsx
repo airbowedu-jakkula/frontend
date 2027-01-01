@@ -1,203 +1,191 @@
-import { useState } from "react";
+import { FeaturedBlogs } from "./BlogPage";
+import { useEffect, useState } from "react";
+import useSlotReports, { prepareRows } from "../useSlotReports";
+import { CHANNELS_DATA } from "../components/CommunityChannelsWidget.jsx";
 import PageShell from "../components/PageShell.jsx";
 import GlobalWaitTimes from "../components/GlobalWaitTimes.jsx";
 import NewsFeed from "../components/NewsFeed.jsx";
 import { SuccessStories } from "../components/Testimonials.jsx";
+import s from "./Home.module.css";
 
-const HERO_SLIDING_ITEMS = [
-  {
-    id: "h1",
-    post: "🇮🇳 New Delhi",
-    category: "B1/B2",
-    type: "live",
-    msg: "Next available slot window Oct 2026 (7.5 Mo avg). Bulk appointments expected this Friday.",
-    time: "3m ago",
-    url: "#wait-times",
-  },
-  {
-    id: "h2",
-    post: "🇮🇳 Mumbai",
-    category: "F1/F2",
-    type: "update",
-    msg: "24 new Student Visa slots opened for Spring intake. Keep SEVIS fee & I-20 ready.",
-    time: "11m ago",
-    url: "#/updates",
-  },
-  {
-    id: "h3",
-    post: "🇮🇳 Hyderabad",
-    category: "Dropbox",
-    type: "live",
-    msg: "Interview Waiver (Dropbox) appointments available within next 18 days.",
-    time: "19m ago",
-    url: "#/updates",
-  },
-  {
-    id: "h4",
-    post: "🇮🇳 Chennai",
-    category: "B1/B2",
-    type: "update",
-    msg: "Consular interview slots released for Nov-Dec window with verified screenshots.",
-    time: "28m ago",
-    url: "#wait-times",
-  },
-  {
-    id: "h5",
-    post: "🇮🇳 Kolkata",
-    category: "Emergency",
-    type: "live",
-    msg: "Fastest wait time among India VACs (1.5 Months avg) for expedited cases.",
-    time: "35m ago",
-    url: "#wait-times",
-  },
-  {
-    id: "h6",
-    post: "🛡️ Advisory",
-    category: "DS-160",
-    type: "alert",
-    msg: "5-year social media handle disclosure strictly verified during consular vetting.",
-    time: "1h ago",
-    url: "#/social-media-vetting",
-  },
-  {
-    id: "h7",
-    post: "📊 State Dept",
-    category: "Official",
-    type: "update",
-    msg: "Global Visa Wait Times synchronized directly with travel.state.gov database.",
-    time: "2h ago",
-    url: "#wait-times",
-  },
+const visas = [
+  { code: "B1/B2", name: "Visitor visa", image: "b1-b2-tourism", description: "Tourism, family visits and business travel." },
+  { code: "F1/F2", name: "Student visa", image: "f1-f2-students", description: "Students and their dependents." },
+  { code: "H1B/H4", name: "Work visa", image: "h1-h4-work", description: "Skilled workers and their dependents." },
 ];
 
-export default function Home() {
-  const [isTickerPaused, setIsTickerPaused] = useState(false);
+const seenAt = new Intl.DateTimeFormat("en-IN", {
+  day: "numeric", month: "short", hour: "numeric", minute: "2-digit",
+  hour12: true, timeZone: "Asia/Kolkata",
+});
 
-  const scrollToWaitTimes = (e) => {
-    e.preventDefault();
-    const el = document.getElementById("wait-times");
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  };
-
+function CategoryPicker({ value, onChange, all = false }) {
+  const codes = visas.map(v => v.code);
+  if (all) codes.unshift("All visas");
   return (
-    <PageShell>
-      {/* Hero Section with Statue of Liberty on Left, American Flag on Right, & Integrated Live Sliding Information */}
-      <section className="hero" aria-label="US Visa Slot Alerts & Wait Times">
-        {/* Statue of Liberty Graphic Art on Left */}
-        <div className="hero-liberty-backdrop" aria-hidden="true">
-          <img
-            src="/statue-of-liberty.jpg"
-            alt="Statue of Liberty"
-            className="liberty-figure-img"
-            loading="eager"
-          />
-        </div>
-
-        {/* American Flag Visual on Right Hand Side (Exact Sky Match with Liberty) */}
-        <div className="hero-flag-backdrop" aria-hidden="true">
-          <img
-            src="/usa-flag-hero.jpg"
-            alt="American Flag Flying"
-            className="flag-figure-img"
-            loading="eager"
-          />
-        </div>
-
-        <div className="container" style={{ position: "relative", zIndex: 2 }}>
-          <div className="hero-integrated-content">
-            {/* Main Headline */}
-            <h1>
-              US Visa <span className="gradient-text">Appointment Openings</span>
-              <span className="hero-subhead-line">Tracked in Real-Time for You</span>
-            </h1>
-
-            {/* Subtitle Description */}
-            <p className="sub">
-              We scan B1/B2, F1/F2, and H1B/H4 appointment slots continuously and post every opening
-              immediately — with verified screenshots, exact dates, and locations so you can act fast.
-            </p>
-
-            {/* Integrated Sliding Information Stream (No separate widget) */}
-            <div
-              className="hero-integrated-slider"
-              onMouseEnter={() => setIsTickerPaused(true)}
-              onMouseLeave={() => setIsTickerPaused(false)}
-              role="region"
-              aria-label="Real-time Visa Updates Ticker"
-            >
-              <div className="slider-lead-pill">
-                <span className="pulse-dot"></span>
-                <span>LIVE SLIDING INTEL</span>
-              </div>
-              <div className="slider-track-viewport">
-                <div className={`slider-track ${isTickerPaused ? "paused" : ""}`}>
-                  {[...HERO_SLIDING_ITEMS, ...HERO_SLIDING_ITEMS].map((item, idx) => (
-                    <a
-                      key={`${item.id}-${idx}`}
-                      href={item.url}
-                      className="slider-item-card"
-                    >
-                      <span className={`slider-tag tag-${item.type}`}>{item.post}</span>
-                      <span className="slider-cat">{item.category}</span>
-                      <span className="slider-msg">{item.msg}</span>
-                      <span className="slider-time">{item.time}</span>
-                      <span className="slider-arrow">→</span>
-                    </a>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Action CTA Buttons */}
-            <div className="cta-row">
-              <a href="#/updates" className="btn">
-                ⚡ Browse Live Slots Board
-              </a>
-              <a href="#wait-times" className="btn ghost" onClick={scrollToWaitTimes}>
-                ⏱️ Global Wait Times
-              </a>
-              <a href="#/contact" className="btn ghost">
-                📩 Get Alert Notifications
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Global Wait Times Section (Official travel.state.gov Table) */}
-      <GlobalWaitTimes />
-
-      {/* Live Slot Tracker Banner Callout */}
-      <section className="section" style={{ paddingTop: 0, paddingBottom: 48 }} aria-label="Live Slot Tracker Navigation">
-        <div className="container">
-          <div className="live-tracker-banner">
-            <div className="banner-left">
-              <div className="badge-live" style={{ marginBottom: 8 }}>
-                <span className="pulse-dot"></span>
-                Dedicated Real-Time Feed
-              </div>
-              <h3 style={{ fontSize: "1.35rem", fontWeight: 800, margin: "0 0 6px 0" }}>
-                Ready to find an early appointment date?
-              </h3>
-              <p style={{ color: "var(--ink-soft)", margin: 0, fontSize: 14.5 }}>
-                View our complete live stream of spotted visa appointment slots with official portal screenshots, city filters, and date filters.
-              </p>
-            </div>
-            <a href="#/updates" className="btn" style={{ padding: "14px 28px", fontSize: 15, flexShrink: 0 }}>
-              ⚡ Open Live Slot Updates Page →
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* Detailed News & Policy Alerts */}
-      <NewsFeed />
-
-      {/* Success Stories & Verified Community Testimonials */}
-      <SuccessStories />
-    </PageShell>
+    <div className={s.picker} role="group" aria-label={all ? "Filter slot reports" : "Select community"}>
+      {codes.map(code => (
+        <button key={code} aria-pressed={code === value} onClick={() => onChange(code)}>{code}</button>
+      ))}
+    </div>
   );
 }
 
+function SlotReports() {
+  const [category, setCategory] = useState("All visas");
+  const { result, error, refresh } = useSlotReports(30000);
+  const rows = result && visas.flatMap(({ code }) => {
+    if (category !== "All visas" && category !== code) return [];
+    const latest = prepareRows(result.data[code] || []).sort((a, b) => b.seen - a.seen);
+    return latest.slice(0, category === "All visas" ? 1 : 3).map(row => ({ ...row, code }));
+  }).sort((a, b) => b.seen - a.seen);
+  return (
+    <section className={s.board} aria-label="Recent slot reports">
+      <div className={s.boardTitle}>
+        <h2>Recent slot reports</h2>
+        <a href="/updates/">View all →</a>
+      </div>
+      <div className={s.boardBody}>
+        <CategoryPicker all value={category} onChange={setCategory} />
+        <div aria-live="polite">
+          {error && <p className={s.notice}>{result ? "Showing earlier results. Refresh failed." : "Reports are temporarily unavailable."}
+            <button onClick={refresh}>Retry</button></p>}
+          {!error && !rows?.length && <p className={s.notice}>{result ? "No recent reports for this selection." : "Checking recent reports…"}</p>}
+          {rows?.map(row => (
+            <div className={s.report} key={row.code + row.location}>
+              <span className={s.tag} data-visa={row.code}>{row.code}</span>
+              <div><strong>{row.location}</strong>
+                <time dateTime={row.lastSeen}>{seenAt.format(new Date(row.lastSeen))} IST</time>
+              </div>
+              <b>{String(row.earliestDate).replace(",", "")}</b>
+            </div>
+          ))}
+        </div>
+        <p className={s.note}>Availability can change. Confirm dates on the official portal.</p>
+      </div>
+    </section>
+  );
+}
+
+function Communities() {
+  const [category, setCategory] = useState(visas[0].code);
+  const channel = CHANNELS_DATA.find(item => item.category === category);
+  return (
+    <section className={s.community} id="communities">
+      <div className={s.wrap}>
+        <h2>Join a free visa community</h2>
+        <p>Choose your visa category and follow appointment updates on your preferred app.</p>
+        <CategoryPicker value={category} onChange={setCategory} />
+        <div className={s.actions}>
+          <a href={channel.whatsappUrl} target="_blank" rel="noopener noreferrer" className={s.primary}>Join WhatsApp</a>
+          <a href={channel.telegramUrl} target="_blank" rel="noopener noreferrer" className={s.outline}>Join Telegram</a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default function Home() {
+  const [call, setCall] = useState(null);
+  const [wait, setWait] = useState(() => location.hash === "#wait-times");
+  const onCall = () => setCall("Not Sure / Other");
+  useEffect(() => {
+    function revealWaitTimes() {
+      if (location.hash === "#wait-times") setWait(true);
+    }
+    if (["#wait-times", "#help", "#communities", "#faq"].includes(location.hash)) {
+      document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    }
+    window.addEventListener("hashchange", revealWaitTimes);
+    return () => window.removeEventListener("hashchange", revealWaitTimes);
+  }, []);
+
+  return (
+    <PageShell home call={call} setCall={setCall}>
+      <main>
+        <section className={s.hero}>
+          <div className={s.wrap}>
+            <div>
+              <div className={s.kicker}>U.S. visa appointments in India</div>
+              <h1>Find a date that<br /> fits <span>your plans.</span></h1>
+              <p>Check recent U.S. visa openings in India, join a free community or get help booking your appointment.</p>
+              <div className={s.actions}>
+                <button className={s.primary} onClick={onCall}>Get booking help →</button>
+                <a className={s.outline} href="#communities">Join free community</a>
+              </div>
+            </div>
+            <SlotReports />
+          </div>
+        </section>
+        <section className={s.categories}>
+          <div className={s.wrap}>
+            <div className={s.heading}>
+              <h2>Choose your visa category</h2>
+              <a href="#communities">Free communities →</a>
+            </div>
+            <p>Choose a guide for application steps, checklists and booking help.</p>
+            <div className={s.grid}>
+              {visas.map(v => (
+                <article key={v.code} className={s.card}>
+                  <img src={"/" + v.image + ".jpg"} alt="" width="1376" height="768" loading="lazy" />
+                  <div>
+                    <h3><span className={s.tag} data-visa={v.code}>{v.code}</span>{v.name}</h3>
+                    <p>{v.description}</p>
+                    <a href={"/guide/?visa=" + encodeURIComponent(v.code)} aria-label={"View visa guide for " + v.code}>View visa guide &rarr;</a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+        <section className={s.help} id="help">
+          <div className={s.wrap}>
+            <div>
+              <div className={s.kicker}>Booking assistance</div>
+              <h2>Beyond alerts. Complete booking assistance.</h2>
+              <p>Planning a first appointment or looking for an earlier date? Tell our team which cities and dates work for you.</p>
+              <button className={s.primary} onClick={onCall}>Request a callback</button>
+            </div>
+            <div>
+              <h3>How it works</h3>
+              <ol>
+                <li>Share your category and preferred dates.</li>
+                <li>We look for matching openings.</li>
+                <li>Our team guides you through booking.</li>
+              </ol>
+            </div>
+          </div>
+        </section>
+        <Communities />
+        <div className={s.resources}>
+          <div className={s.wrap}>
+            <button aria-expanded={wait} onClick={() => setWait(!wait)}>Compare wait times {wait ? "−" : "+"}</button>
+            <a href="/guide/">Explore the visa guide →</a>
+            <a href="/social-media-vetting/">Social media vetting →</a>
+          </div>
+        </div>
+        {wait && <GlobalWaitTimes />}
+        <FeaturedBlogs />
+        <NewsFeed />
+        <section id="community-feedback" className={s.feedback}>
+          <div className={s.wrap}>
+            <div>
+              <h2>Community feedback</h2>
+              <p>Did an update help you find a slot? Tell us what worked and what we could improve.</p>
+            </div>
+            <div className="story-links"><a href="#/stories">Success stories →</a><a className={s.primary} href="#/feedback">Share feedback →</a></div>
+          </div>
+          <SuccessStories />
+        </section>
+        <section className={s.faq} id="faq">
+          <div className={s.wrap}>
+            <h2>Frequently asked questions</h2>
+            <details><summary>Are community updates free?</summary><p>Yes. Choose your visa category and join our WhatsApp or Telegram community for free.</p></details>
+            <details><summary>Is a reported date still available?</summary><p>Each report shows when a date was seen. Slots can fill quickly, so confirm availability on the official scheduling portal.</p></details>
+            <details><summary>Can your team guarantee an appointment?</summary><p>No. We can help you look for openings and guide you through booking. The consulate controls availability.</p></details>
+          </div>
+        </section>
+      </main>
+    </PageShell>
+  );
+}

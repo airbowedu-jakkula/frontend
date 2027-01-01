@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { WHATSAPP_HELP } from "../constants";
 import { apiFetch } from "../api";
 
 const CATEGORY_OPTIONS = [
@@ -152,7 +153,7 @@ export default function ScheduleCallModal({ isOpen, onClose, initialCategory = "
     }
 
     textLines.push("", "_Sent from usvisaslotsupdate.com_");
-    const waUrl = `https://wa.me/918143852523?text=${encodeURIComponent(textLines.join("\n"))}`;
+    const waUrl = `${WHATSAPP_HELP}?text=${encodeURIComponent(textLines.join("\n"))}`;
     setRedirectUrl(waUrl);
 
     try {
@@ -176,11 +177,8 @@ export default function ScheduleCallModal({ isOpen, onClose, initialCategory = "
         window.open(waUrl, "_blank") || (window.location.href = waUrl);
       }, 300);
     } catch (err) {
-      // Even if backend had a network hitch, allow WhatsApp redirect to succeed!
-      setStatus("success");
-      setTimeout(() => {
-        window.open(waUrl, "_blank") || (window.location.href = waUrl);
-      }, 300);
+      setStatus("idle");
+      setErrorMessage("We couldn't confirm your callback request. Please try again or contact us on WhatsApp.");
     }
   };
 
@@ -234,7 +232,9 @@ export default function ScheduleCallModal({ isOpen, onClose, initialCategory = "
               </p>
             </div>
 
-            {errorMessage && <div className="schedule-modal-error">{errorMessage}</div>}
+            {errorMessage && <div className="schedule-modal-error" role="alert">
+              {errorMessage} {redirectUrl && <a href={redirectUrl} target="_blank" rel="noopener noreferrer">Open WhatsApp</a>}
+            </div>}
 
             <form onSubmit={handleSubmit} className="schedule-modal-form">
               <div className="form-row-two">

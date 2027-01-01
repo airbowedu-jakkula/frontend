@@ -22,20 +22,20 @@ export default function ContactForm() {
   return (
     <div className="panel-card">
       <h3>Contact us</h3>
-      <p className="hint">Leave your number and email and we'll get in touch about your visa slot needs.</p>
+      <p className="hint">Share your contact details so we can reply.</p>
       <form onSubmit={submit}>
         <div className="field">
           <label htmlFor="c-name">Name</label>
-          <input id="c-name" value={form.name} onChange={set("name")} required />
+          <input id="c-name" autoComplete="name" value={form.name} onChange={set("name")} required />
         </div>
         <div className="two-col">
           <div className="field">
             <label htmlFor="c-mobile">Mobile number</label>
-            <input id="c-mobile" value={form.mobile} onChange={set("mobile")} required />
+            <input id="c-mobile" type="tel" autoComplete="tel" value={form.mobile} onChange={set("mobile")} required />
           </div>
           <div className="field">
             <label htmlFor="c-email">Email</label>
-            <input id="c-email" type="email" value={form.email} onChange={set("email")} required />
+            <input id="c-email" autoComplete="email" type="email" value={form.email} onChange={set("email")} required />
           </div>
         </div>
         <div className="field">
@@ -43,7 +43,7 @@ export default function ContactForm() {
           <textarea id="c-msg" rows="3" value={form.message} onChange={set("message")} />
         </div>
         <button type="submit" disabled={state.status === "sending"}>
-          {state.status === "sending" ? "Sending…" : "Send"}
+          {state.status === "sending" ? "Sending…" : "Send enquiry"}
         </button>
         {state.msg && (
           <p className={`form-msg ${state.status === "error" ? "err" : "ok"}`}>{state.msg}</p>

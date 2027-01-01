@@ -75,7 +75,6 @@ export const CATEGORY_PROCEDURES = {
       "All expired / previous passports containing prior US visas or travel stamps",
       "Form DS-160 Confirmation Page with high-resolution 10-digit CEAC barcode",
       "Official VAC Appointment Confirmation Page (printed copy)",
-      "1 Passport-sized photograph (2x2 inches / 51x51 mm, white background, matte/glossy, no eyeglasses) — required if applying for children under 14",
     ],
     interviewChecklist: [
       "Original Passport(s) + DS-160 confirmation page + Consular Appointment confirmation letter",
@@ -85,13 +84,14 @@ export const CATEGORY_PROCEDURES = {
       "Travel Itinerary: Day-by-day tentative travel schedule, hotel reservations, and round-trip flight estimates (do not purchase non-refundable tickets prior to visa approval)",
       "Ties to Home Country: Property ownership deeds, business registration documents, family dependency certificates",
       "If Visiting Friends / Relatives: Invitation letter from host, copy of host's US Passport / Green Card / valid Visa & I-94, and host's recent bank statement / Form I-134 (if sponsoring)",
+      "If attending your child's convocation: university graduation notice, proof of relationship and copies of your child's passport, U.S. visa if issued and latest I-20 if studying on F1, as relevant.",
       "If B-1 Business Travel: Official invitation letter from US company/partner, conference registration receipt, and company sponsorship guarantee letter",
     ],
     dropboxChecklist: [
       "Current valid passport + previous passport containing the most recent US B1/B2 visa",
       "DS-160 Confirmation Page with scannable barcode",
       "Dropbox Submission / Appointment Confirmation Letter with UID barcode",
-      "Two identical 2x2 inch color photos taken within the last 6 months according to US State Dept specifications (neutral expression, white background, no eyewear)",
+      "Additional items specified in your individual interview waiver submission instructions",
       "Photocopy of previous US visa if inside an old passport",
     ],
     consularTips: [

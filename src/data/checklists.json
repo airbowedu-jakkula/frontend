@@ -1,0 +1,126 @@
+[
+  {
+    "group": "B1/B2",
+    "category": "B1",
+    "title": "Business visitor",
+    "url": "https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visitor.html",
+    "interview": [],
+    "support": [
+      "Business purpose: meeting agenda, conference registration or a letter from your employer describing the visit.",
+      "Funding: bank statements or records showing which expenses your employer or sponsor will cover.",
+      "Employment or business records showing your role and commitments at home."
+    ]
+  },
+  {
+    "group": "B1/B2",
+    "category": "B2",
+    "title": "Tourism, family visits or medical care",
+    "url": "https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visitor.html",
+    "interview": [],
+    "support": [
+      "Tourism or family visit: proposed itinerary, accommodation details or host contact information.",
+      "Trip costs: recent bank statements or evidence of financial support if someone else pays.",
+      "Return plans: employer letter, approved leave or school enrolment record.",
+      "Medical travel: diagnosis, U.S. treatment letter with estimated costs and evidence of payment arrangements."
+    ]
+  },
+  {
+    "group": "B1/B2",
+    "category": "B1/B2",
+    "title": "Combined visitor visa",
+    "url": "https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visitor.html",
+    "interview": [],
+    "support": [
+      "Use only the documents relevant to your planned trip. Business purpose: meeting agenda, conference registration or a letter from your employer describing the visit.",
+      "Tourism or family visit: proposed itinerary, accommodation details or host contact information.",
+      "Funding: bank statements or records showing which expenses your employer or sponsor will cover.",
+      "Return plans: employer letter, approved leave or school enrolment record.",
+      "Medical travel: diagnosis, U.S. treatment letter with estimated costs and evidence of payment arrangements."
+    ]
+  },
+  {
+    "group": "B1/B2",
+    "category": "B1/B2 Convocation",
+    "title": "Parents attending graduation",
+    "url": "https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visitor.html",
+    "interview": [],
+    "support": [
+      "University graduation announcement or invitation showing the ceremony date and location.",
+      "Copy of your child's passport identity page.",
+      "Copy of your child's U.S. visa, if issued.",
+      "Copy of your child's latest Form I-20 if they are an F1 student.",
+      "Proof of relationship, such as your child's birth certificate listing you as a parent.",
+      "Proposed travel dates, accommodation details and evidence of how the trip will be funded.",
+      "Evidence of plans to return home, such as approved leave or business commitments."
+    ]
+  },
+  {
+    "group": "F1/F2",
+    "category": "F1",
+    "title": "Student",
+    "url": "https://travel.state.gov/content/travel/en/us-visas/study/student-visa.html",
+    "interview": [
+      "Your signed Form I-20 issued by your school.",
+      "I-901 SEVIS fee payment receipt if the fee applies."
+    ],
+    "support": [
+      "F1: admission letter, transcripts, diplomas and test scores requested by the school.",
+      "Funding: scholarship or loan letter, bank statements or sponsor records covering study and living costs.",
+      "For returning students: recent transcript or proof of continued enrolment."
+    ]
+  },
+  {
+    "group": "F1/F2",
+    "category": "F2",
+    "title": "Student dependent",
+    "url": "https://travel.state.gov/content/travel/en/us-visas/study/student-visa.html",
+    "interview": [
+      "Your own signed dependent Form I-20 issued by the F1 student's school. F2 dependents do not pay a separate SEVIS fee."
+    ],
+    "support": [
+      "Marriage certificate for a spouse or birth certificate for a child.",
+      "Copy of the F1 student's I-20 and passport. If the student is in the U.S., include evidence of current student status.",
+      "Bank statements or sponsorship documents showing funding for dependent living costs."
+    ]
+  },
+  {
+    "group": "H1B/H4",
+    "category": "H1B",
+    "title": "Specialty occupation worker",
+    "url": "https://travel.state.gov/content/travel/en/us-visas/employment/temporary-worker-visas.html",
+    "interview": [
+      "H1B: petition receipt number from Form I-129 or the I-797 approval notice. Carry a copy showing the number."
+    ],
+    "support": [
+      "Employer letter confirming your job, work location and salary.",
+      "Copy of the petition and supporting qualifications such as degree certificates.",
+      "Recent pay slips if already working for the petitioning employer."
+    ]
+  },
+  {
+    "group": "H1B/H4",
+    "category": "H4",
+    "title": "Dependent of an H1B worker",
+    "url": "https://travel.state.gov/content/travel/en/us-visas/employment/temporary-worker-visas.html",
+    "interview": [],
+    "support": [
+      "H4: marriage certificate for a spouse or birth certificate for a child.",
+      "Copy of the H1B worker's I-797 approval notice showing the petition receipt number, passport and visa if issued.",
+      "If the worker is in the U.S., evidence of current status and employment such as an I-94 and recent pay slips."
+    ]
+  },
+  {
+    "category": "Visa tips",
+    "title": "General visa documents",
+    "url": "https://travel.state.gov/content/travel/en/us-visas/visa-information-resources.html",
+    "interview": [
+      "Add the documents required for your visa class. This general list covers only the common items."
+    ],
+    "support": [
+      "Prior passports with U.S. visas, if applicable, and any documents specifically requested by the consulate.",
+      "Evidence relevant to your visa class, such as funding records, employment letter or school records.",
+      "Dependents: marriage or birth certificate and evidence of the principal applicant’s visa status."
+    ],
+    "group": "Visa tips"
+  }
+]

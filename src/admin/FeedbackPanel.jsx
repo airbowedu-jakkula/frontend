@@ -58,8 +58,7 @@ export default function FeedbackPanel() {
     <div className="admin-card">
       <h2>Feedback ({rows.length})</h2>
       <p style={{ color: "var(--ink-soft)", fontSize: 14, marginTop: -6 }}>
-        New feedback is public by default. Hide anything unwanted, or promote the best ones to
-        success stories.
+        Review new submissions before publishing. Only public reviews can appear on the stories page.
       </p>
       {error && <p className="form-msg err">{error}</p>}
       {loading ? (
@@ -83,23 +82,24 @@ export default function FeedbackPanel() {
               {rows.map((r) => (
                 <tr key={r._id}>
                   <td>
-                    {r.name}
+                    {r.name}{r.interview?.category && <div>{r.interview.category} / {r.interview.city} / {r.interview.month}</div>}
                     {r.email && <div style={{ color: "var(--ink-soft)", fontSize: 12 }}>{r.email}</div>}
                   </td>
                   <td>{r.rating ? "★".repeat(r.rating) : "—"}</td>
                   <td style={{ maxWidth: 280 }}>{r.message}</td>
                   <td style={{ whiteSpace: "nowrap" }}>
-                    {r.visible ? <span className="tag ok">Public</span> : <span className="tag">Hidden</span>}
+                    {r.visible ? <span className="tag ok">Public</span> : <span className="tag">{r.pending ? "Pending approval" : "Hidden"}</span>}
                     {r.isSuccessStory && <div><span className="tag ok" style={{ marginTop: 4 }}>Success story</span></div>}
                   </td>
                   <td>{formatDateTime(r.createdAt)}</td>
                   <td style={{ whiteSpace: "nowrap" }}>
                     <button className="ghost sm" disabled={busy === r._id} onClick={() => patch(r, { visible: !r.visible })}>
-                      {r.visible ? "Hide" : "Show"}
+                      {r.visible ? "Hide" : "Approve & publish"}
                     </button>{" "}
-                    <button className="ghost sm" disabled={busy === r._id} onClick={() => patch(r, { isSuccessStory: !r.isSuccessStory })}>
+                    {r.pending && <button className="ghost sm" disabled={busy === r._id} onClick={() => patch(r, { visible: false })}>Hide</button>}
+                    {!r.interview?.category && <button className="ghost sm" disabled={!r.visible || busy === r._id} onClick={() => patch(r, { isSuccessStory: !r.isSuccessStory })}>
                       {r.isSuccessStory ? "Unstar" : "Make story"}
-                    </button>{" "}
+                    </button>}{" "}
                     <button className="danger sm" disabled={busy === r._id} onClick={() => remove(r._id)}>
                       Delete
                     </button>

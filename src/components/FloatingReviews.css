@@ -1,0 +1,29 @@
+﻿#home-top .review-launch, #home-top .review-sheet {
+  background:#fff; color:#103b69; border:1px solid #d8e4ec;
+  box-shadow:0 5px 22px #0b254524; font:600 15px/1.5 "Segoe UI",sans-serif;
+}
+#home-top .review-launch {
+  position:fixed; left:16px; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:8;
+  display:flex; align-items:center; gap:8px; border-radius:30px; padding:0 17px; min-height:48px;
+}
+.review-launch span { font-size:22px; color:#dc9000 }
+#home-top .review-launch:hover { border-color:#d39116; transform:translateY(-2px) }
+#home-top .review-sheet {
+  position:fixed; inset:auto auto calc(16px + env(safe-area-inset-bottom)) 12px;
+  padding:0; margin:0; width:min(380px,calc(100vw - 24px)); max-width:none;
+  max-height:80dvh; border-radius:20px; font-weight:400; overflow-wrap:anywhere;
+}
+.review-sheet::backdrop { background:#06192f55 }
+.review-sheet > div { padding:20px }
+.review-sheet header { display:flex; align-items:center; justify-content:space-between; font-size:23px }
+#home-top .review-sheet button { background:transparent; color:inherit; padding:0; border:none; box-shadow:none; font-size:28px; width:44px; height:44px }
+.review-sheet h3 { font:650 17px "Segoe UI",sans-serif; margin:16px 0 0; color:inherit }
+.review-sheet p { color:inherit; margin:8px 0; font:inherit; white-space:pre-wrap }
+.review-sheet small { color:var(--copy) }
+.review-sheet article { border-top:1px solid var(--border); margin-top:14px; padding-top:14px }
+.review-sheet a { color:var(--teal); font-weight:650; display:block; padding:12px 0 }
+.review-sheet .google-link { background:#174c91; color:white; text-align:center; border-radius:10px; margin-top:10px }
+.review-rating { color:#ce8400; letter-spacing:2px }
+@media(max-width:600px) {
+  #home-top .review-launch { left:10px; padding:0 12px; font-size:14px; min-height:44px; gap:5px }
+}

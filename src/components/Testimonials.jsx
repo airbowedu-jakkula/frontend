@@ -7,27 +7,20 @@ function Stars({ n }) {
   return <div className="stars">{"★".repeat(n)}{"☆".repeat(5 - n)}</div>;
 }
 
-export function SuccessStories() {
-  const [stories, setStories] = useState([]);
+export function SuccessStories({ full = false }) {
+  const [stories, setStories] = useState(null);
 
   useEffect(() => {
     apiFetch("/api/feedback?successStory=1")
       .then((d) => setStories(Array.isArray(d) ? d : []))
-      .catch(() => {});
+      .catch(() => setStories(false));
   }, []);
 
-  if (stories.length === 0) return null;
+  if (!stories?.length) return full ? <p role="status">{stories === null ? "Loading stories?" : stories === false ? "Unable to load stories. Please try again later." : "No stories have been featured yet."}</p> : null;
 
   return (
-    <section className="section" id="stories">
-      <div className="container">
-        <div className="section-head">
-          <div className="eyebrow">Success stories</div>
-          <h2>Clients who got their appointment</h2>
-          <p>Real notes from people we helped land an earlier slot.</p>
-        </div>
-        <div className="stories-grid">
-          {stories.map((s) => (
+    <div className="stories-grid" id="stories">
+          {(full ? stories : stories.slice(0, 3)).map((s) => (
             <div className="quote-card story" key={s._id}>
               <span className="badge-story">Success story</span>
               <Stars n={s.rating} />
@@ -37,13 +30,11 @@ export function SuccessStories() {
               </div>
             </div>
           ))}
-        </div>
-      </div>
-    </section>
+    </div>
   );
 }
 
-export function FeedbackWall() {
+export function FeedbackWall({ excludeStories = false }) {
   const [items, setItems] = useState([]);
 
   const load = () =>
@@ -53,16 +44,14 @@ export function FeedbackWall() {
 
   useEffect(() => {
     load();
-    const onPosted = () => load();
-    window.addEventListener("feedback:posted", onPosted);
-    return () => window.removeEventListener("feedback:posted", onPosted);
   }, []);
 
-  if (items.length === 0) return null;
+  const reviews = items.filter(item => !excludeStories || !item.isSuccessStory);
+  if (!reviews.length) return null;
 
   return (
     <div className="feedback-grid" style={{ marginTop: 20 }}>
-      {items.slice(0, 8).map((f) => (
+      {reviews.slice(0, 8).map((f) => (
         <div className="quote-card" key={f._id}>
           <Stars n={f.rating} />
           <blockquote>“{f.message}”</blockquote>

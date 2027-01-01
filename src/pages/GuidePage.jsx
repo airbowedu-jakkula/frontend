@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import PageShell from "../components/PageShell.jsx";
-import { CATEGORY_GROUPS } from "../constants";
+import ResourceNav from "../components/ResourceNav";
+import { CATEGORY_GROUPS, UPDATE_CATEGORIES } from "../constants";
 import { GENERAL_STEPS, CATEGORY_PROCEDURES } from "../data/procedures.js";
 
 export const OFFICIAL_GOV_PORTALS = [
@@ -125,11 +126,11 @@ function CategoryDetailView({ category, proc }) {
           />
           <div className="guide-banner-overlay">
             <span className="category-hero-badge">
-              {proc.icon} {category}
+              {category}
             </span>
             <div className="guide-banner-meta">
-              <span className="meta-item">💵 Fee: {proc.fee}</span>
-              <span className="meta-item">📅 Validity: {proc.validity}</span>
+              <span className="meta-item">Fee: {proc.fee}</span>
+              <span className="meta-item">Validity: {proc.validity}</span>
             </div>
           </div>
         </div>
@@ -140,7 +141,7 @@ function CategoryDetailView({ category, proc }) {
         <div className="guide-card-header">
           <div className="guide-card-title-wrap">
             <span className="guide-cat-tag">
-              {proc.icon} {category} Requirements &amp; Checklist
+              {category} Requirements &amp; Checklist
             </span>
             <h3 className="guide-card-title">{proc.label}</h3>
             <p className="guide-card-tagline">{proc.tagline}</p>
@@ -156,7 +157,7 @@ function CategoryDetailView({ category, proc }) {
               className="portal-action-pill"
               title="Open Official DS-160 Application Portal"
             >
-              📝 Fill Form DS-160 ↗
+              Fill Form DS-160 ↗
             </a>
             <a
               href="https://www.usvisascheduling.com/"
@@ -165,7 +166,7 @@ function CategoryDetailView({ category, proc }) {
               className="portal-action-pill"
               title="Open Official US Visa Appointment Scheduling Portal"
             >
-              📅 US Visa Scheduling ↗
+              US Visa Scheduling ↗
             </a>
             {isStudentOrExchange && (
               <a
@@ -196,7 +197,7 @@ function CategoryDetailView({ category, proc }) {
               className="portal-action-pill"
               title="Track Visa Stamping & Passport Status"
             >
-              🔍 CEAC Status Tracker ↗
+              CEAC Status Tracker ↗
             </a>
           </div>
         </div>
@@ -209,7 +210,7 @@ function CategoryDetailView({ category, proc }) {
             className={`guide-view-tab ${activeTab === "process" ? "active" : ""}`}
             onClick={() => setActiveTab("process")}
           >
-            🚀 Step-by-Step Process
+            Step-by-Step Process
           </button>
           <button
             role="tab"
@@ -217,7 +218,7 @@ function CategoryDetailView({ category, proc }) {
             className={`guide-view-tab ${activeTab === "vac" ? "active" : ""}`}
             onClick={() => setActiveTab("vac")}
           >
-            📑 Biometrics (VAC) Checklist
+            Biometrics (VAC) Checklist
           </button>
           <button
             role="tab"
@@ -225,7 +226,7 @@ function CategoryDetailView({ category, proc }) {
             className={`guide-view-tab ${activeTab === "interview" ? "active" : ""}`}
             onClick={() => setActiveTab("interview")}
           >
-            🏛️ Consular Interview Checklist
+            Consular Interview Checklist
           </button>
           {proc.dropboxChecklist && (
             <button
@@ -234,7 +235,7 @@ function CategoryDetailView({ category, proc }) {
               className={`guide-view-tab ${activeTab === "dropbox" ? "active" : ""}`}
               onClick={() => setActiveTab("dropbox")}
             >
-              🛡️ Dropbox Waiver Checklist
+              Dropbox Waiver Checklist
             </button>
           )}
           {proc.consularTips && (
@@ -244,7 +245,7 @@ function CategoryDetailView({ category, proc }) {
               className={`guide-view-tab ${activeTab === "tips" ? "active" : ""}`}
               onClick={() => setActiveTab("tips")}
             >
-              💡 Interview Strategies
+              Interview Strategies
             </button>
           )}
         </div>
@@ -353,7 +354,11 @@ function CategoryDetailView({ category, proc }) {
 }
 
 export default function GuidePage() {
-  const [selectedCategory, setSelectedCategory] = useState("B1/B2");
+  const requested = new URLSearchParams(location.search).get("visa");
+  const fromCard = UPDATE_CATEGORIES.includes(requested);
+  const [selectedCategory, setSelectedCategory] = useState(fromCard ? requested : "B1/B2");
+  const category = UPDATE_CATEGORIES.includes(selectedCategory) ? selectedCategory : "";
+  const prompt = useMemo(() => fromCard && category ? { visa: category, place: "" } : null, [fromCard, category]);
   const [searchQuery, setSearchQuery] = useState("");
 
   // Filter categories by search
@@ -376,57 +381,19 @@ export default function GuidePage() {
   const activeProc = CATEGORY_PROCEDURES[selectedCategory] || CATEGORY_PROCEDURES["B1/B2"];
 
   return (
-    <PageShell>
+    <PageShell appointment={{ category, prompt }} label="Application guide" title="Plan your visa appointment" summary="Choose your visa category to see the steps, document checklists and official resources.">
       <section className="section guide-page-section" id="guide">
         <div className="container">
-          {/* Header */}
-          <div className="section-head text-center">
-            <div className="eyebrow">
-              <span>📚 Comprehensive US Visa Guide</span>
-            </div>
-            <h2>Step-by-Step Process &amp; Document Checklists</h2>
-            <p>
-              Select your visa category on the left to view complete booking roadmaps, official portals, and interactive document checklists for Biometrics (VAC) and Consular Interview appointments.
-            </p>
-          </div>
 
-          {/* Official Government Portals & Resource Hub */}
-          <div className="official-portals-hub">
-            <div className="portals-hub-head">
-              <div className="portals-hub-title-row">
-                <span className="hub-seal-icon">🏛️</span>
-                <div>
-                  <h3>Official U.S. Government Portals &amp; Direct Services</h3>
-                  <p>Verified government links for DS-160 forms, SEVIS fee payments, and consular appointment scheduling.</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="portals-cards-grid">
-              {OFFICIAL_GOV_PORTALS.map((portal) => (
-                <a
-                  key={portal.id}
-                  href={portal.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`portal-card ${portal.primary ? "portal-primary" : ""}`}
-                >
-                  <div className="portal-card-top">
-                    <span className="portal-icon">{portal.icon}</span>
-                    <span className="portal-badge">{portal.badge}</span>
-                  </div>
-                  <strong className="portal-name">{portal.name}</strong>
-                  <span className="portal-domain">{portal.domain}</span>
-                  <p className="portal-desc">{portal.desc}</p>
-                  <span className="portal-link-btn">{portal.action}</span>
-                </a>
-              ))}
-            </div>
-          </div>
 
           {/* Master-Detail Split Layout */}
           <div className="guide-split-layout">
-            {/* Left Column: Categories Sidebar Filter */}
+            <div className="resource-rail">
+            <ResourceNav />
+            <label className="mobile-visa">Visa category<select value={selectedCategory} onChange={e => setSelectedCategory(e.target.value)}>
+              <option value="general">General process</option>
+              {CATEGORY_GROUPS.map(code => <option key={code} value={code}>{code} - {CATEGORY_PROCEDURES[code]?.subtitle}</option>)}
+            </select></label>
             <aside className="guide-sidebar">
               <div className="guide-sidebar-card">
                 <div className="sidebar-head">
@@ -443,6 +410,7 @@ export default function GuidePage() {
                     <span className="sidebar-search-icon">🔍</span>
                     <input
                       type="text"
+                      aria-label="Filter visa categories"
                       placeholder="Filter category (e.g. F1, H1B)..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
@@ -472,7 +440,7 @@ export default function GuidePage() {
                     <span className="cat-item-icon">🇺🇸</span>
                     <div className="cat-item-info">
                       <div className="cat-item-top">
-                        <strong className="cat-item-code">Universal 7-Step Process</strong>
+                        <strong className="cat-item-code">General process</strong>
                         <span className="cat-item-badge">All Visas</span>
                       </div>
                       <span className="cat-item-sub">Consular Appointment Guide</span>
@@ -516,15 +484,16 @@ export default function GuidePage() {
                 </div>
               </div>
             </aside>
+            </div>
 
             {/* Right Column: Active Category Requirements & Checklists */}
-            <main className="guide-content-area">
+            <div className="guide-content-area">
               {selectedCategory === "general" ? (
                 <div className="universal-process-card" id="g-general">
                   <div className="universal-head">
                     <div className="universal-icon">🇺🇸</div>
                     <div>
-                      <h3>Master US Visa Appointment Booking Process</h3>
+                      <h3>U.S. visa appointment process</h3>
                       <p>Universal 7-step process applicable to all nonimmigrant visa classes.</p>
                     </div>
                   </div>
@@ -545,7 +514,41 @@ export default function GuidePage() {
                   proc={activeProc}
                 />
               )}
-            </main>
+            </div>
+          </div>
+
+          {/* Official Government Portals & Resource Hub */}
+          <div className="official-portals-hub">
+            <div className="portals-hub-head">
+              <div className="portals-hub-title-row">
+                <span className="hub-seal-icon">🏛️</span>
+                <div>
+                  <h3>Official U.S. Government Portals &amp; Direct Services</h3>
+                  <p>Verified government links for DS-160 forms, SEVIS fee payments, and consular appointment scheduling.</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="portals-cards-grid">
+              {OFFICIAL_GOV_PORTALS.map((portal) => (
+                <a
+                  key={portal.id}
+                  href={portal.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`portal-card ${portal.primary ? "portal-primary" : ""}`}
+                >
+                  <div className="portal-card-top">
+                    <span className="portal-icon">{portal.icon}</span>
+                    <span className="portal-badge">{portal.badge}</span>
+                  </div>
+                  <strong className="portal-name">{portal.name}</strong>
+                  <span className="portal-domain">{portal.domain}</span>
+                  <p className="portal-desc">{portal.desc}</p>
+                  <span className="portal-link-btn">{portal.action}</span>
+                </a>
+              ))}
+            </div>
           </div>
 
           {/* Disclaimer Banner */}

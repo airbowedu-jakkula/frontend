@@ -1,3 +1,4 @@
+import BlogPanel from "./BlogPanel";
 import { useEffect, useState } from "react";
 import { apiFetch, getToken, setToken, clearToken, ApiError } from "../api";
 import PostUpdate from "./PostUpdate.jsx";
@@ -14,6 +15,7 @@ const TABS = [
   { id: "users", label: "👥 Partner Accounts" },
   { id: "post", label: "📝 Post Update" },
   { id: "updates", label: "🗂️ Manage Updates" },
+  { id: "blogs", label: "Blogs" },
   { id: "news", label: "📰 News" },
   { id: "contacts", label: "✉️ Contact Requests" },
   { id: "feedback", label: "💬 Feedback" },
@@ -76,7 +78,6 @@ export default function AdminApp() {
   const [authed, setAuthed] = useState(Boolean(getToken()));
   const [checking, setChecking] = useState(Boolean(getToken()));
   const [tab, setTab] = useState("monitoring");
-  const [adminUser, setAdminUser] = useState(null);
 
   // Admin Profile Modal
   const [showProfileModal, setShowProfileModal] = useState(false);
@@ -95,7 +96,6 @@ export default function AdminApp() {
       .then((data) => {
         setAuthed(true);
         if (data && data.user) {
-          setAdminUser(data.user);
           setAdminEmail(data.user.email || "");
           setAdminName(data.user.name || "");
         }
@@ -130,7 +130,6 @@ export default function AdminApp() {
       });
       setProfileMsg(res.message || "Admin credentials updated.");
       setAdminPass("");
-      if (res.user) setAdminUser(res.user);
       setTimeout(() => setShowProfileModal(false), 1200);
     } catch (err) {
       setProfileErr(err.message);
@@ -179,6 +178,7 @@ export default function AdminApp() {
         {tab === "users" && <UsersPanel />}
         {tab === "post" && <PostUpdate onPosted={() => setTab("updates")} />}
         {tab === "updates" && <ManageUpdates />}
+        {tab === "blogs" && <BlogPanel />}
         {tab === "news" && <NewsPanel />}
         {tab === "contacts" && <ContactsPanel />}
         {tab === "feedback" && <FeedbackPanel />}

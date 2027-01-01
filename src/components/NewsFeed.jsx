@@ -1,18 +1,20 @@
 import { useEffect, useMemo, useState } from "react";
 import { apiFetch } from "../api";
-import { NEWS_CATEGORIES, formatDate } from "../constants";
+import { formatDateTime, formatDate } from "../constants";
 
 const catClass = (c) => "news-" + String(c || "general").toLowerCase().replace(/[^a-z0-9]/g, "");
 
 export default function NewsFeed() {
   const [items, setItems] = useState([]);
+  const [checks, setChecks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("General");
+  const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
     setLoading(true);
-    apiFetch("/api/news?limit=30")
-      .then((d) => setItems(Array.isArray(d) ? d : []))
+    apiFetch("/api/news?limit=100&feed=1")
+      .then(({ items, checks }) => { setItems(items || []); setChecks(checks || []); })
       .catch(() => setItems([]))
       .finally(() => setLoading(false));
   }, []);
@@ -22,27 +24,30 @@ export default function NewsFeed() {
     return items.filter((n) => n.category === filter || n.category === "General");
   }, [items, filter]);
 
-  if (!loading && items.length === 0) return null;
+  const latest = checks.filter(c => c.success).map(c => c.success).sort().pop();
+  const categories = ["General", ...new Set(items.map(item => item.category).filter(c => c !== "General"))];
 
   return (
     <section className="section" id="news">
       <div className="container">
         <div className="section-head">
           <div className="eyebrow">Latest news</div>
-          <h2>US non-immigrant visa updates</h2>
-          <p>
-            News and guidance on US non-immigrant visas (NIV) — appointment policy, interview
-            waivers, wait times and fees — plus category-specific updates for B1/B2, F1/F2 and
-            H1B/H4 applicants.
-          </p>
+          <h2>U.S. visa announcements</h2>
+          <p>Weekly checks on Mondays at 9 am IST. Dates on articles are publication dates.</p>
+          {latest && <p>Last successful source check ? {formatDateTime(latest)}</p>}
+          {checks.length > 0 && <details>
+            <summary>Source status{checks.some(c => c.failed) ? " ? Some checks failed" : ""}</summary>
+            {checks.map(c => <p key={c._id}>{c._id} ? {c.failed ? "Check failed" : "Checked"} ? {formatDateTime(c.attempted)}</p>)}
+          </details>}
+          <p>Visa guidance ? <a href="/guide/">View application steps and checklists ?</a></p>
         </div>
 
         <div className="board-tabs">
-          {NEWS_CATEGORIES.map((c) => (
+          {categories.map((c) => (
             <button
               key={c}
               className={filter === c ? "board-tab on" : "board-tab"}
-              onClick={() => setFilter(c)}
+              onClick={() => { setFilter(c); setExpanded(false); }}
             >
               {c === "General" ? "All news" : c}
             </button>
@@ -55,7 +60,7 @@ export default function NewsFeed() {
           <div className="empty-state">No news in this category yet.</div>
         ) : (
           <div className="news-grid">
-            {visible.map((n) => (
+            {(expanded ? visible : visible.slice(0, 6)).map((n) => (
               <article className={`news-card ${catClass(n.category)}`} key={n._id}>
                 <div className="news-meta">
                   <span className="news-cat">{n.category}</span>
@@ -72,6 +77,11 @@ export default function NewsFeed() {
               </article>
             ))}
           </div>
+        )}
+        {visible.length > 6 && (
+          <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+            {expanded ? "Show less" : "View older announcements"}
+          </button>
         )}
       </div>
     </section>

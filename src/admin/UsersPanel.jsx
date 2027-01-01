@@ -2,12 +2,6 @@ import { useEffect, useState } from "react";
 import { apiFetch } from "../api";
 import { formatDate } from "../constants";
 
-const STATUS = {
-  pending: { cls: "tag warn", label: "Pending Verification" },
-  approved: { cls: "tag ok", label: "Approved" },
-  rejected: { cls: "tag", label: "Rejected" },
-};
-
 function timeAgo(date) {
   if (!date) return "Never";
   const sec = Math.floor((Date.now() - new Date(date).getTime()) / 1000);

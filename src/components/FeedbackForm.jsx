@@ -16,12 +16,11 @@ export default function FeedbackForm() {
         method: "POST",
         body: JSON.stringify({ name, email, rating: rating || undefined, message }),
       });
-      setState({ status: "done", msg: "Thanks! Your feedback is now on the site." });
+      setState({ status: "done", msg: "Thank you! Your feedback is waiting for review." });
       setName("");
       setEmail("");
       setRating(0);
       setMessage("");
-      window.dispatchEvent(new Event("feedback:posted"));
     } catch (err) {
       setState({ status: "error", msg: err.message });
     }
@@ -30,12 +29,12 @@ export default function FeedbackForm() {
   return (
     <div className="panel-card">
       <h3>Leave feedback</h3>
-      <p className="hint">Your comment is published on this page straight away.</p>
+      <p className="hint">We review submissions before publishing. Your email stays private.</p>
       <form onSubmit={submit}>
         <div className="two-col">
           <div className="field">
             <label htmlFor="fb-name">Name</label>
-            <input id="fb-name" value={name} onChange={(e) => setName(e.target.value)} required />
+            <input id="fb-name" maxLength={120} value={name} onChange={(e) => setName(e.target.value)} required />
           </div>
           <div className="field">
             <label htmlFor="fb-email">Email (optional)</label>
@@ -60,13 +59,13 @@ export default function FeedbackForm() {
         </div>
         <div className="field">
           <label htmlFor="fb-msg">Your feedback</label>
-          <textarea id="fb-msg" rows="4" value={message} onChange={(e) => setMessage(e.target.value)} required />
+          <textarea id="fb-msg" maxLength={3000} rows="4" value={message} onChange={(e) => setMessage(e.target.value)} required />
         </div>
         <button type="submit" disabled={state.status === "sending"}>
           {state.status === "sending" ? "Submitting…" : "Submit feedback"}
         </button>
         {state.msg && (
-          <p className={`form-msg ${state.status === "error" ? "err" : "ok"}`}>{state.msg}</p>
+          <p role="status" className={`form-msg ${state.status === "error" ? "err" : "ok"}`}>{state.msg}</p>
         )}
       </form>
     </div>

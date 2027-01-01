@@ -1,5 +1,11 @@
-import React, { useState } from "react";
+import { useState } from "react";
+import { UPDATE_CATEGORIES } from "../constants";
 import ScheduleCallModal from "./ScheduleCallModal.jsx";
+
+const channelQrImages = import.meta.glob("../assets/community-qr/*.png", {
+  eager: true,
+  import: "default",
+});
 
 export const CHANNELS_DATA = [
   {
@@ -71,13 +77,13 @@ export default function CommunityChannelsWidget({ activeCategory = null }) {
           <div className="community-title-wrap">
             <div className="community-eyebrow">
               <span className="pulse-dot"></span>
-              Direct Mobile Alerts • Instant Community Access
+              Free communities
             </div>
             <h2 className="community-title">
               Join Our WhatsApp Community &amp; Telegram Channels
             </h2>
             <p className="community-subtitle">
-              Get instant mobile alerts the exact second US visa slots open. Choose your visa category below to automatically join verified announcement channels or get your slot booked directly.
+              Choose your visa category and join on WhatsApp or Telegram.
             </p>
           </div>
 
@@ -103,8 +109,9 @@ export default function CommunityChannelsWidget({ activeCategory = null }) {
 
         {/* Editorial Minimalist Cards Grid */}
         <div className="editorial-channels-grid">
-          {CHANNELS_DATA.map((ch) => {
+          {CHANNELS_DATA.filter(ch => UPDATE_CATEGORIES.includes(ch.category)).map((ch) => {
             const isHighlighted = activeCategory && (ch.category === activeCategory || ch.id === activeCategory);
+            const qrCategory = ch.id.toLowerCase().replace("/", "-");
 
             return (
               <div
@@ -115,6 +122,12 @@ export default function CommunityChannelsWidget({ activeCategory = null }) {
 
                 <h3 className="card-code-title">
                   {ch.code}
+                  {ch.telegramUrl && (
+                    <span className="community-verified" title="Verified community">
+                      <span className="community-verified-icon" aria-hidden="true" />
+                      Verified
+                    </span>
+                  )}
                 </h3>
                 <div className="card-subtitle-label">{ch.subtitle}</div>
 
@@ -165,6 +178,30 @@ export default function CommunityChannelsWidget({ activeCategory = null }) {
                     </a>
                   )}
                 </div>
+                {ch.telegramUrl && (
+                  <div className="community-qr-links">
+                    {[
+                      ["WhatsApp", ch.whatsappUrl],
+                      ["Telegram", ch.telegramUrl],
+                    ].map(([platform, url]) => (
+                      <a
+                        key={platform}
+                        href={url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Join the ${ch.code} community on ${platform}`}
+                      >
+                        <img
+                          src={channelQrImages[`../assets/community-qr/${qrCategory}-${platform.toLowerCase()}.png`]}
+                          alt=""
+                          width="104"
+                          height="104"
+                        />
+                        <span>{platform}</span>
+                      </a>
+                    ))}
+                  </div>
+                )}
               </div>
             );
           })}
@@ -173,11 +210,11 @@ export default function CommunityChannelsWidget({ activeCategory = null }) {
         <div className="community-banner-footer">
           <span className="info-icon">⚡</span>
           <p>
-            <strong>All alert channels are 100% free to join.</strong> You will receive real-time notifications with verified portal screenshots as soon as consular and VAC appointments open up across India. Need personalized booking assistance?{" "}
+            <strong>All alert channels are 100% free to join.</strong> Reports may be delayed. Need booking assistance?{" "}
             <button
               type="button"
               className="inline-schedule-btn"
-              onClick={() => openScheduleModal("General")}
+              onClick={() => openScheduleModal("Not Sure / Other")}
             >
               Schedule a direct call with our team →
             </button>

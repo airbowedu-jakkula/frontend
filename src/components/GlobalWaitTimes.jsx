@@ -342,6 +342,10 @@ export default function GlobalWaitTimes() {
             </a>
           </div>
 
+          <div className="mobile-table-scroll-hint" aria-hidden="true">
+            <span>⇄ Swipe horizontally to view B1/B2, F1, H1B &amp; Tracker dates</span>
+          </div>
+
           <div className="table-scroll">
             <table className="state-gov-table">
               <thead>

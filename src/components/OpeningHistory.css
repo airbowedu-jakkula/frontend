@@ -1,0 +1,9 @@
+﻿.opening-history { padding:24px; border-top:1px solid var(--border); }
+.opening-history p { color:var(--copy); margin:10px 0 16px; line-height:1.55 }
+.opening-history h2,.opening-history h3 { margin:0 0 9px; color:inherit }
+.history-links a { color:var(--teal); font-weight:650 }
+.history-links { padding:18px; background:var(--surface-2); border-radius:12px }
+.history-links a { display:inline-block; margin:0 22px 10px 0 }
+@media(max-width:850px) {
+ .opening-history { padding:14px }
+}

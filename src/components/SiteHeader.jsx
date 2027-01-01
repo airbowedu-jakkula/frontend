@@ -1,188 +1,84 @@
+﻿import { useEffect, useRef, useState } from "react";
+import s from "../pages/Home.module.css";
 
-import { useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
-import BrandLogo from "./BrandLogo.jsx";
-
-export default function SiteHeader() {
-  const location = useLocation();
-  const route = location.pathname;
-
-  const [mobileOpen, setMobileOpen] = useState(false);
+export default function SiteHeader({ onCall }) {
+  const header = useRef(null);
+  const [open, setOpen] = useState(false);
+  const [panel, setPanel] = useState(null);
+  const route = location.hash.startsWith("#/") ? location.hash.slice(1) : location.pathname + location.hash;
+  function close() {
+    setPanel(null);
+    setOpen(false);
+  }
 
   useEffect(() => {
-    if (window.matchMedia) {
-      const mql = window.matchMedia("(prefers-color-scheme: dark)");
-
-      const onChange = (e) => {
-        document.documentElement.setAttribute(
-          "data-theme",
-          e.matches ? "dark" : "light"
-        );
-      };
-
-      document.documentElement.setAttribute(
-        "data-theme",
-        mql.matches ? "dark" : "light"
-      );
-
-      mql.addEventListener("change", onChange);
-
-      return () => mql.removeEventListener("change", onChange);
+    function outside(event) {
+      if (!header.current?.contains(event.target)) close();
     }
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    window.addEventListener("hashchange", close);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+      window.removeEventListener("hashchange", close);
+    };
   }, []);
 
-  useEffect(() => {
-    setMobileOpen(false);
-    window.scrollTo(0, 0);
-  }, [route]);
+  function escape(event) {
+    if (event.key !== "Escape") return;
+    if (panel) {
+      header.current.querySelector('[aria-controls="' + panel + '"]').focus();
+      setPanel(null);
+    } else if (open) {
+      close();
+      header.current.querySelector('[aria-controls="home-nav"]').focus();
+    }
+  }
 
-  const is = (r) => {
-    if (r === "/") return route === "/";
-    return route === r || route.startsWith(r + "/");
-  };
+  function link(href, label) {
+    const current = route.replace(/\/$/, "") === href.replace(/^\/#\//, "/").replace(/\/$/, "");
+    return <a href={href} aria-current={current ? "page" : undefined} onClick={close}>{label}</a>;
+  }
 
-  const contactActive =
-    route.startsWith("/contact") || route.startsWith("/feedback");
-
-  const closeMobile = () => setMobileOpen(false);
+  function dropdown(id, label, children) {
+    const assistance = id === "assistance";
+    return (
+      <div className={assistance ? s.assistance : s.group}>
+        <button className={assistance ? s.primary : s.trigger} aria-expanded={panel === id}
+          aria-controls={id} onClick={() => {
+            if (assistance) setOpen(false);
+            setPanel(panel === id ? null : id);
+          }}>{label}</button>
+        <div id={id} className={s.dropdown} hidden={panel !== id}>{children}</div>
+      </div>
+    );
+  }
 
   return (
-    <>
-      <header className="site-header">
-        <div className="container inner">
-
-          <Link className="brand" to="/">
-            <BrandLogo size={56} showText={false} />
-            <span className="brand-title">
-              VisaSlot
-              <span style={{ color: "#dc2626" }}>Updates</span>
-            </span>
-          </Link>
-
-          <nav className="site-nav">
-            <Link to="/" className={is("/") ? "on" : ""}>
-              Home
-            </Link>
-
-            <Link to="/guide" className={is("/guide") ? "on" : ""}>
-              Process Guide
-            </Link>
-
-            <Link to="/updates" className={is("/updates") ? "on" : ""}>
-              Live Slot Updates
-            </Link>
-
-            <Link
-              to="/vetting"
-              className={is("/vetting") ? "on" : ""}
-            >
-              Social Media Vetting
-            </Link>
-
-            <Link
-              to="/contact"
-              className={`btn sm ${contactActive ? "active-nav-btn" : ""}`}
-            >
-              📩 Contact &amp; Feedback
-            </Link>
-          </nav>
-
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <button
-              className="mobile-nav-toggle"
-              onClick={() => setMobileOpen(true)}
-              aria-label="Open menu"
-              aria-expanded={mobileOpen}
-            >
-              ☰
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* Mobile Drawer */}
-
-      <div
-        className={`mobile-drawer-overlay ${mobileOpen ? "open" : ""}`}
-        onClick={closeMobile}
-      />
-
-      <div className={`mobile-drawer ${mobileOpen ? "open" : ""}`}>
-
-        <div className="mobile-drawer-head">
-          <div className="brand" style={{ fontSize: 18 }}>
-            <BrandLogo size={44} showText={false} />
-            <span>
-              VisaSlot
-              <span style={{ color: "#dc2626" }}>Updates</span>
-            </span>
-          </div>
-
-          <button
-            onClick={closeMobile}
-            aria-label="Close navigation menu"
-            style={{
-              background: "transparent",
-              border: "none",
-              boxShadow: "none",
-              fontSize: 14,
-              lineHeight: 1,
-              width: 24,
-              height: 24,
-              padding: 0,
-              display: "inline-flex",
-              alignItems: "center",
-              justifyContent: "center",
-              flexShrink: 0,
-              cursor: "pointer",
-              color: "var(--ink)",
-            }}
-          >
-            ✕
-          </button>
-        </div>
-
-        <nav className="mobile-drawer-nav">
-
-          <Link to="/" className={is("/") ? "on" : ""} onClick={closeMobile}>
-            🏠 Home
-          </Link>
-
-          <Link
-            to="/guide"
-            className={is("/guide") ? "on" : ""}
-            onClick={closeMobile}
-          >
-            📋 Process Guide
-          </Link>
-
-          <Link
-            to="/updates"
-            className={is("/updates") ? "on" : ""}
-            onClick={closeMobile}
-          >
-            ⚡ Live Slot Updates
-          </Link>
-
-          <Link
-            to="/vetting"
-            className={is("/vetting") ? "on" : ""}
-            onClick={closeMobile}
-          >
-            🛡️ Social Media Vetting
-          </Link>
-
-          <Link
-            to="/contact"
-            className={`btn ${contactActive ? "on" : ""}`}
-            onClick={closeMobile}
-            style={{ marginTop: 8 }}
-          >
-            📩 Contact &amp; Feedback
-          </Link>
-
-        </nav>
-      </div>
-    </>
+    <header ref={header} className={s.header} onKeyDown={escape}>
+      <a className={s.brand} href="/" onClick={close}><img width="53" height="53" src="/brand-logo.png" alt="" />USA Visa Slots Updates</a>
+      <button className={s.menu} aria-expanded={open} aria-controls="home-nav" aria-label="Menu"
+        onClick={() => { setPanel(null); setOpen(!open); }}>{open ? "×" : "☰"}</button>
+      <nav id="home-nav" className={open ? s.expanded : ""} aria-label="Main">
+        {link("/", "Home")}
+        {dropdown("slot-links", "Slot Updates", <>
+          {link("/updates/", "Recent Slots")}
+          {link("/#/updates/analytics", "Visa Analytics")}
+        </>)}
+        {dropdown("resource-links", "Resources", <>
+          {link("/guide/", "Visa Guide")}
+          {link("/blog/", "Blogs")}
+          {link("/experiences/", "Interview Experiences")}
+          {link("/checklists/", "Document Checklists")}
+          {link("/#/stories", "Success Stories")}
+        </>)}
+        {link("/#communities", "Communities")}
+      </nav>
+      {dropdown("assistance", "Get Assistance", <>
+        {link("/#help", "Booking Help")}
+        <button onClick={() => { close(); onCall(); }}>Request a Call</button>
+      </>)}
+    </header>
   );
 }

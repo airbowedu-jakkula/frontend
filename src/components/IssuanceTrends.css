@@ -1,0 +1,46 @@
+﻿.issuances { margin-top:16px; padding:24px; border:1px solid var(--border); border-radius:16px; background:var(--surface) }
+.issuances :is(h2,h3) { color:inherit; margin:0 }
+.issuances p { margin:9px 0 18px; color:var(--copy); line-height:1.5 }
+.issue-switch,.issue-links { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:18px 0 }
+#home-top .issue-switch button { background:var(--surface-2); color:var(--ink); font-size:15px; padding:11px 16px; box-shadow:none; border:1px solid var(--border); border-radius:10px; min-height:44px }
+#home-top .issue-switch button[aria-pressed=true] { background:#103b69; color:white }
+.issue-grid,.issue-values { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px }
+.issuances article { min-width:0; padding:12px; border:1px solid var(--border); border-radius:14px }
+.issuances article h3 { font-size:17px; letter-spacing:normal }
+.issuances svg { width:100%; display:block }
+.issuances .gain { color:var(--teal);font-weight:700 }
+.issuances .loss { color:#b13930; font-weight:700 }
+.issue-values { background:var(--surface-2); border-radius:10px; font-size:13px; text-align:center; padding:10px 0; gap:0 }
+.issue-values strong { display:block; font-size:clamp(15px,1.42vw,19px); margin-top:3px }
+.issue-table { overflow:auto; border-radius:10px; border:1px solid var(--border) }
+.issue-table table { width:100%; border-collapse:collapse; font-size:15px; font-variant-numeric:tabular-nums }
+.issue-table :is(td,th) { text-align:right; padding:12px; white-space:nowrap; border-bottom:1px solid var(--border) }
+.issue-table th:first-child { text-align:left; position:sticky; left:0; background:var(--surface) }
+.issue-table tbody th:first-child { white-space:normal; max-width:150px; overflow-wrap:anywhere }
+.issuances article h3 { overflow-wrap:anywhere }
+.issue-table thead th { background:var(--surface-2) }
+.issuances a,.issuances summary { color:var(--teal); font-weight:650; cursor:pointer; padding:8px 0; display:inline-block }
+.issuances summary { display:list-item }
+.issuances details article { max-width:480px }
+@media(max-width:1050px) {
+ .issue-grid { grid-template-columns:minmax(0,1fr) }
+ .issuances svg { max-height:190px }
+ .issue-values { max-width:418px; margin:auto }
+}
+@media(max-width:600px) {
+ .issuances { padding:12px }
+ .issuances article { padding:7px }
+ .issue-table :is(td,th) { padding:10px 7px; font-size:13px }
+ .issue-switch { gap:5px }
+ .issue-values { font-size:12px }
+ .issue-values strong { font-size:14px }
+}
+
+.issue-filter { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin:0 0 20px; font-weight:650 }
+.issue-filter select { width:min(100%,340px); border:1px solid var(--border); background:var(--surface-2); padding:11px; border-radius:9px }
+.issue-grid:has(article:only-child) { grid-template-columns:minmax(0,480px) }
+.issue-grid article { display:flex; flex-direction:column }
+.issue-grid svg { margin-top:auto }
+@media(min-width:730px) and (max-width:1050px) {
+ .issue-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
